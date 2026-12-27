@@ -3,6 +3,7 @@
 # Needs only repo scope, so it runs from a Claude Code cloud session.
 set -euo pipefail
 REPO="${REPO:-karimDevWM/docuforge}"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 label() { # name colour description
   if gh api "repos/$REPO/labels/$(printf '%s' "$1" | sed 's|/|%2F|g')" >/dev/null 2>&1; then
@@ -54,12 +55,10 @@ for s in proposed triaged ready in-dev in-review merged in-test verified release
 done
 
 echo "Labels — epic"
-python3 - "$REPO" <<'PY'
+python3 - "$REPO" "$HERE" <<'PY'
 import json, subprocess, sys, pathlib
-repo = sys.argv[1]
-data = json.loads((pathlib.Path(__file__).parent / "backlog.json").read_text()) \
-    if (pathlib.Path(__file__).parent / "backlog.json").is_file() \
-    else json.loads(pathlib.Path("scripts/github/backlog.json").read_text())
+repo, here = sys.argv[1], pathlib.Path(sys.argv[2])
+data = json.loads((here / "backlog.json").read_text())
 for e in data["epics"]:
     name = f"epic:{e['id']}"
     enc = name.replace("/", "%2F")
@@ -75,12 +74,10 @@ PY
 
 echo
 echo "Milestones (one per epic)"
-python3 - "$REPO" <<'PY'
+python3 - "$REPO" "$HERE" <<'PY'
 import json, subprocess, sys, pathlib
-repo = sys.argv[1]
-here = pathlib.Path(__file__).parent
-f = here / "backlog.json"
-data = json.loads((f if f.is_file() else pathlib.Path("scripts/github/backlog.json")).read_text())
+repo, here = sys.argv[1], pathlib.Path(sys.argv[2])
+data = json.loads((here / "backlog.json").read_text())
 existing = json.loads(subprocess.run(
     ["gh","api",f"repos/{repo}/milestones?state=all&per_page=100"],
     capture_output=True, text=True).stdout or "[]")

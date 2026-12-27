@@ -7,12 +7,13 @@
 #   ./seed-backlog.sh --dry-run  print what would be created
 set -euo pipefail
 REPO="${REPO:-karimDevWM/docuforge}" DRY="${1:-}"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-python3 - "$REPO" "$DRY" <<'PY'
+python3 - "$REPO" "$DRY" "$HERE" <<'PY'
 import json, pathlib, subprocess, sys, time
 
 repo, dry = sys.argv[1], sys.argv[2] == "--dry-run"
-here = pathlib.Path(__file__).resolve().parent
+here = pathlib.Path(sys.argv[3])          # passed in: __file__ is "<stdin>" in a heredoc
 data = json.loads((here / "backlog.json").read_text())
 
 def gh(*args, **kw):
