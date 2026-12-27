@@ -1,0 +1,50 @@
+{
+  "_comment": "Prices are USD per MILLION tokens and are used to ESTIMATE cost. There is no billing API to reconcile against \u2014 every figure derived from this table must be labelled an estimate and cite as_of. Update as_of whenever a price changes.",
+  "as_of": "2026-12-27",
+  "currency": "USD",
+  "per_ticket_token_ceiling": 2000000,
+  "models": {
+    "claude-opus-5": {
+      "input": 15.0,
+      "output": 75.0,
+      "cache_write": 18.75,
+      "cache_read": 1.5
+    },
+    "claude-opus-5-6": {
+      "input": 15.0,
+      "output": 75.0,
+      "cache_write": 18.75,
+      "cache_read": 1.5
+    },
+    "claude-sonnet-5-6": {
+      "input": 3.0,
+      "output": 15.0,
+      "cache_write": 3.75,
+      "cache_read": 0.3
+    },
+    "claude-haiku-5-5": {
+      "input": 1.0,
+      "output": 5.0,
+      "cache_write": 1.25,
+      "cache_read": 0.1
+    },
+    "claude-fable-5-2": {
+      "input": 3.0,
+      "output": 15.0,
+      "cache_write": 3.75,
+      "cache_read": 0.3
+    }
+  },
+  "agent_model_policy": {
+    "delivery-orchestrator": "haiku",
+    "client-simulator": "haiku",
+    "ticket-writer": "haiku",
+    "release-manager": "haiku",
+    "ticket-manager": "sonnet",
+    "fullstack-devops-engineer": "sonnet",
+    "tester": "sonnet",
+    "lead-developer": "opus",
+    "security-auditor": "opus",
+    "conversion-engineer": "opus"
+  }
+}

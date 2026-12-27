@@ -1,0 +1,54 @@
+name: Bug report
+description: Something behaves contrary to documented or reasonably expected behaviour
+labels: ["type:bug", "stage:proposed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A preference for different behaviour is a feature request, not a bug.
+        Please attach a **sample document only if you are content for it to be stored in a
+        public issue** — never a real contract, CV, invoice or anything containing personal data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The symptom, as you observed it. Not your theory about the cause.
+      placeholder: My 12-page contract converted to a Word file where every paragraph is a box I cannot edit.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations: { required: true }
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Conversion direction
+      options: ["DOCX → PDF", "PDF → DOCX", "Neither / the app itself"]
+    validations: { required: true }
+  - type: textarea
+    id: document
+    attributes:
+      label: Document characteristics
+      description: Page count, tables, columns, images, scanned or digital, language and script. This is usually what decides the cause.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version or image tag
+      placeholder: "v1.2.0, or ghcr.io/...:develop-a1b2c3d"
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does this happen
+      options: ["Every time", "Most of the time", "Occasionally", "Saw it once"]
+    validations: { required: true }

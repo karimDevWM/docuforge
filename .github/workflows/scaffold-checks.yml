@@ -1,0 +1,117 @@
+# Checks for the repository scaffold: the AI workflow, docs and bootstrap scripts.
+#
+# This is NOT the application pipeline. Backend/frontend CI and the GHCR release pipeline
+# arrive with epic E7, once there is an application to build. Shipping a skeleton that fails
+# on an empty repository would train everyone to ignore a red tick, so this workflow only
+# checks what genuinely exists — and it passes.
+name: scaffold
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    name: guardrail hooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hooks block what they must and allow normal work
+        run: ./scripts/test-hooks.sh
+
+  shell:
+    name: shell syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n every script
+        run: |
+          set -euo pipefail
+          find .claude/hooks scripts -name '*.sh' -print0 \
+            | xargs -0 -n1 -t bash -n
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          find .claude/hooks scripts -name '*.sh' -print0 \
+            | xargs -0 shellcheck --severity=warning
+
+  data:
+    name: json, python and the generated backlog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: JSON files parse
+        run: |
+          set -euo pipefail
+          for f in .claude/settings.json .claude/metrics/pricing.json scripts/github/backlog.json; do
+            python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f"
+            echo "ok  $f"
+          done
+      - name: No ticket is xl, and every epic reference resolves
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("scripts/github/backlog.json"))
+          epics = {e["id"] for e in d["epics"]}
+          bad = [t["title"] for t in d["tickets"] if t["effort"] == "xl"]
+          if bad:
+              sys.exit("xl tickets must be split before they are ready: " + "; ".join(bad))
+          orphan = [t["title"] for t in d["tickets"] if t["epic"] not in epics]
+          if orphan:
+              sys.exit("tickets reference an unknown epic: " + "; ".join(orphan))
+          print(f"{len(d['tickets'])} tickets across {len(epics)} epics — ok")
+          PY
+      - name: docs/backlog.md is in sync with backlog.json
+        run: |
+          ./scripts/github/render-backlog.py
+          git diff --exit-code --stat docs/backlog.md \
+            || { echo "::error::docs/backlog.md is stale — run ./scripts/github/render-backlog.py and commit"; exit 1; }
+      - name: usage-report.py runs on an empty ledger
+        run: ./scripts/ai/usage-report.py --period all
+
+  agents:
+    name: agent and skill definitions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every agent declares a name, description and model
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          bad = []
+          for f in sorted(pathlib.Path(".claude/agents").glob("*.md")):
+              head = f.read_text().split("---")[1] if f.read_text().startswith("---") else ""
+              for key in ("name:", "description:", "model:"):
+                  if key not in head:
+                      bad.append(f"{f.name}: missing {key}")
+              if f.stem not in head:
+                  bad.append(f"{f.name}: frontmatter name does not match the filename")
+          for f in sorted(pathlib.Path(".claude/skills").glob("*/SKILL.md")):
+              head = f.read_text().split("---")[1] if f.read_text().startswith("---") else ""
+              for key in ("name:", "description:"):
+                  if key not in head:
+                      bad.append(f"{f.parent.name}/SKILL.md: missing {key}")
+          if bad:
+              sys.exit("\n".join(bad))
+          print("agents and skills: ok")
+          PY
+      - name: Every agent in the model policy exists, and vice versa
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          policy = set(json.load(open(".claude/metrics/pricing.json"))["agent_model_policy"])
+          defined = {f.stem for f in pathlib.Path(".claude/agents").glob("*.md")}
+          if policy != defined:
+              sys.exit(f"policy-only: {sorted(policy - defined)}\n"
+                       f"agent-only:  {sorted(defined - policy)}")
+          print(f"{len(defined)} agents, all covered by the model policy")
+          PY

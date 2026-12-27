@@ -1,0 +1,33 @@
+name: Feature request
+description: A capability DocuForge does not have yet
+labels: ["type:feature", "stage:proposed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the need, not the solution. The implementation is for `lead-developer` to
+        decide — a request framed as a design closes off better options.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do
+      description: The task you cannot complete today.
+    validations: { required: true }
+  - type: textarea
+    id: workaround
+    attributes:
+      label: How you work around it now
+      description: If there is no workaround, say so — that is itself important.
+    validations: { required: true }
+  - type: textarea
+    id: value
+    attributes:
+      label: Why it matters, and how often it comes up
+      description: Frequency and impact. Vague urgency cannot be prioritised.
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes:
+      label: How you would know it works
+      description: Observable outcomes. These become the acceptance criteria.
+    validations: { required: true }

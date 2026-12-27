@@ -1,0 +1,11 @@
+# The human owns everything by default.
+*                       @karimDevWM
+
+# Pipelines, guardrails and the AI workflow get explicit attention on every change:
+# these are the files that decide what everything else is allowed to do.
+/.github/workflows/     @karimDevWM
+/.claude/hooks/         @karimDevWM
+/.claude/policies/      @karimDevWM
+/.claude/settings.json  @karimDevWM
+/CLAUDE.md              @karimDevWM
+/docs/adr/              @karimDevWM

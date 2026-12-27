@@ -1,0 +1,44 @@
+# Secrets — also blocked by .claude/hooks/guard-secrets.sh
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+id_rsa*
+
+# Java / Maven
+target/
+*.class
+*.jar
+!**/src/**/*.jar
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+*.tsbuildinfo
+npm-debug.log*
+
+# Generated API client — regenerated from the OpenAPI spec, never committed (ADR-0003)
+frontend/src/app/core/api/generated/
+
+# Test and benchmark output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+**/target/fidelity/
+
+# AI workflow ledger — machine-local telemetry, not shared state
+.claude/metrics/usage.jsonl
+.claude/metrics/.offset-*
+
+# Editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

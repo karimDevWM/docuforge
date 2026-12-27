@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/karimDevWM/docuforge/security/advisories/new
+    about: Report privately through a security advisory. Do not open a public issue — this app parses untrusted documents, so a parser flaw is directly exploitable.
+  - name: How this project works
+    url: https://github.com/karimDevWM/docuforge/blob/main/CLAUDE.md
+    about: Architecture, conventions, the agent workflow and the delivery stages.
