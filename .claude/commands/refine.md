@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob, Bash, Edit, Write
 
 Take issue **#$1** to Definition of Ready.
 
-Read it first: `gh api repos/karimDevWM/docuforge/issues/$1 --jq '{title,body,labels:[.labels[].name],state}'`
+Read it first: `gh api repos/{owner}/{repo}/issues/$1 --jq '{title,body,labels:[.labels[].name],state}'`
 
 ## Sequence — both agents, in this order
 
@@ -29,6 +29,6 @@ and stop.
 ## Apply
 
 ```bash
-gh api repos/karimDevWM/docuforge/issues/$1 -X PATCH -f body=@/tmp/claude-0/s/796132511656/scratchpad/issue-$1-body.md
-gh api repos/karimDevWM/docuforge/issues/$1/labels -f "labels[]=type:…" -f "labels[]=area:…"
+gh api repos/{owner}/{repo}/issues/$1 -X PATCH -f body=@/tmp/claude-0/s/796132511656/scratchpad/issue-$1-body.md
+gh api repos/{owner}/{repo}/issues/$1/labels -f "labels[]=type:…" -f "labels[]=area:…"
 ```

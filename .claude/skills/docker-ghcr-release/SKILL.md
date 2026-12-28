@@ -13,8 +13,8 @@ Two images, two channels.
 | **production** | tag `v*.*.*` on `main` | `:X.Y.Z`, `:X.Y`, `:latest` |
 
 ```
-ghcr.io/karimdevwm/docuforge-backend
-ghcr.io/karimdevwm/docuforge-frontend
+ghcr.io/<owner>/docuforge-backend
+ghcr.io/<owner>/docuforge-frontend
 ```
 
 ## Dockerfile requirements
@@ -62,9 +62,9 @@ permissions:
 ## Verification after publish
 
 ```bash
-docker buildx imagetools inspect ghcr.io/karimdevwm/docuforge-backend:X.Y.Z
-cosign verify ghcr.io/karimdevwm/docuforge-backend:X.Y.Z \
-  --certificate-identity-regexp '^https://github.com/karimDevWM/docuforge/' \
+docker buildx imagetools inspect ghcr.io/<owner>/docuforge-backend:X.Y.Z
+cosign verify ghcr.io/<owner>/docuforge-backend:X.Y.Z \
+  --certificate-identity-regexp "^https://github.com/$(gh repo view --json nameWithOwner -q .nameWithOwner)/" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 

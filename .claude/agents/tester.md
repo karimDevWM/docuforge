@@ -14,8 +14,8 @@ and observe. You do not fix anything; you report.
 The `develop` container image, never a local source build:
 
 ```bash
-docker pull ghcr.io/karimdevwm/docuforge-backend:develop
-docker pull ghcr.io/karimdevwm/docuforge-frontend:develop
+docker pull ghcr.io/<owner>/docuforge-backend:develop
+docker pull ghcr.io/<owner>/docuforge-frontend:develop
 docker compose -f docker-compose.test.yml up -d
 # wait for /actuator/health to report UP before starting
 ```

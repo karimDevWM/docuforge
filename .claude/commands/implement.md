@@ -27,7 +27,7 @@ Implement issue **#$1** as `fullstack-devops-engineer`.
 5. Commit with Conventional Commits, referencing `#$1`.
 6. `git push -u origin <branch>`, then open the PR into `develop`:
    ```bash
-   gh api repos/karimDevWM/docuforge/pulls -f title='<type>(<scope>): <summary> (#$1)' \
+   gh api repos/{owner}/{repo}/pulls -f title='<type>(<scope>): <summary> (#$1)' \
      -f head='<branch>' -f base='develop' -f body=@<body-file>
    ```
 7. **Comment inline on every non-obvious hunk of your own PR** explaining the reasoning. This is

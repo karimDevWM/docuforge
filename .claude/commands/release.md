@@ -9,9 +9,9 @@ Prepare release **v$1** as `release-manager`.
 ## Preconditions — verify each with a command, do not assume
 
 ```bash
-gh api "repos/karimDevWM/docuforge/issues?labels=stage:verified&state=all" --jq '.[].number'
-gh api repos/karimDevWM/docuforge/commits/develop/check-runs --jq '.check_runs[] | "\(.name): \(.conclusion)"'
-gh api "repos/karimDevWM/docuforge/issues?labels=type:bug,priority:p0-critical&state=open" --jq 'length'
+gh api "repos/{owner}/{repo}/issues?labels=stage:verified&state=all" --jq '.[].number'
+gh api repos/{owner}/{repo}/commits/develop/check-runs --jq '.check_runs[] | "\(.name): \(.conclusion)"'
+gh api "repos/{owner}/{repo}/issues?labels=type:bug,priority:p0-critical&state=open" --jq 'length'
 ```
 
 - [ ] `ticket-manager` go, after discussion with `lead-developer`

@@ -1,0 +1,16 @@
+[
+  { "id": 12345, "name": "Priority", "data_type": "single_select",
+    "options": [ { "id": "opt_p1", "name": { "html": "p1-high", "raw": "p1-high" } } ] },
+  { "id": 67891, "name": "Stage", "data_type": "single_select",
+    "options": [
+      { "id": "opt_prop", "name": { "html": "Proposed",  "raw": "Proposed" } },
+      { "id": "opt_trig", "name": { "html": "Triaged",   "raw": "Triaged" } },
+      { "id": "opt_rdy",  "name": { "html": "Ready",     "raw": "Ready" } },
+      { "id": "opt_dev",  "name": { "html": "In dev",    "raw": "In dev" } },
+      { "id": "opt_rev",  "name": { "html": "In review", "raw": "In review" } },
+      { "id": "opt_mrg",  "name": { "html": "Merged",    "raw": "Merged" } },
+      { "id": "opt_tst",  "name": { "html": "In test",   "raw": "In test" } },
+      { "id": "opt_ver",  "name": { "html": "Verified",  "raw": "Verified" } },
+      { "id": "opt_rel",  "name": { "html": "Released",  "raw": "Released" } }
+    ] }
+]

@@ -47,7 +47,7 @@ grep -rn "printStackTrace\|getMessage()" backend/src/main/java | grep -i "log\|r
 ```bash
 cd backend && ./mvnw org.owasp:dependency-check-maven:check
 trivy fs --severity HIGH,CRITICAL .
-trivy image ghcr.io/karimdevwm/docuforge-backend:develop
+trivy image ghcr.io/<owner>/docuforge-backend:develop
 ```
 For each high/critical: determine whether the vulnerable code path is **reachable from this
 application**. State the path, or state that it is absent and how you confirmed it.

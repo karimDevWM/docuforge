@@ -148,8 +148,8 @@ flowchart TB
 ```
 
 ```
-ghcr.io/karimdevwm/docuforge-backend    :develop  :develop-<sha>  :X.Y.Z  :X.Y  :latest
-ghcr.io/karimdevwm/docuforge-frontend   :develop  :develop-<sha>  :X.Y.Z  :X.Y  :latest
+ghcr.io/<owner>/docuforge-backend    :develop  :develop-<sha>  :X.Y.Z  :X.Y  :latest
+ghcr.io/<owner>/docuforge-frontend   :develop  :develop-<sha>  :X.Y.Z  :X.Y  :latest
 ```
 
 **Nothing is pushed before its scan passes.** `:latest` only ever moves to an image built from
@@ -190,8 +190,8 @@ sequenceDiagram
 
 ```bash
 docker buildx imagetools create \
-  -t ghcr.io/karimdevwm/docuforge-backend:latest \
-  ghcr.io/karimdevwm/docuforge-backend:<previous-good>
+  -t ghcr.io/<owner>/docuforge-backend:latest \
+  ghcr.io/<owner>/docuforge-backend:<previous-good>
 ```
 
 Then open a `p0` incident issue: what broke, which version is live, what lands in the patch.
@@ -223,6 +223,30 @@ Then open a `p0` incident issue: what broke, which version is live, what lands i
 ./scripts/github/bootstrap-board.sh       # the Kanban project    (needs GraphQL, run locally)
 ```
 
-> The last two use GitHub APIs that a Claude Code cloud session cannot reach — Projects v2 is
-> GraphQL-only and branch protection needs an admin-scoped token. They are committed as scripts
-> so the step is reproducible rather than remembered.
+> The last two use GitHub APIs that a Claude Code cloud session cannot reach: cloud sessions are
+> confined to repository-scoped REST, and GraphQL and `/orgs/...` are refused outright. They are
+> committed as scripts so the step is reproducible rather than remembered.
+
+## 8. Board sync
+
+The `stage:*` label is the source of truth; the board follows it.
+
+```mermaid
+flowchart LR
+    A["agent sets<br/>stage:in-review"] -->|"repos/{owner}/{repo}<br/>REST — already allowed"| B["issue labelled"]
+    B -->|"issues.labeled"| C["project sync<br/>workflow"]
+    C --> D["GitHub App<br/>installation token<br/><i>short-lived, Projects: write</i>"]
+    D -->|"PATCH /orgs/{org}/projectsV2/{n}/items/{id}"| E["card moves<br/>to In review"]
+
+    X(["agent → Projects API<br/>❌ GraphQL and /orgs/ refused"]) -.->|never| E
+
+    classDef no fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+    classDef ok fill:#f0fdf4,stroke:#16a34a,color:#14532d
+    class X no
+    class E ok
+```
+
+The agent cannot reach the Projects API, so the privileged credential lives in Actions and the
+agent triggers the write by doing what it already does — labelling. Compromising an agent yields
+no board access. Setup: [`org-migration.md`](org-migration.md) ·
+reasoning: [ADR-0007](adr/0007-organization-owned-project-board.md).

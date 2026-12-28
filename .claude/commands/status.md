@@ -6,9 +6,9 @@ allowed-tools: Read, Bash
 Report the state of the delivery pipeline as `delivery-orchestrator`.
 
 ```bash
-gh api "repos/karimDevWM/docuforge/issues?state=open&per_page=100" \
+gh api "repos/{owner}/{repo}/issues?state=open&per_page=100" \
   --jq '.[] | select(.pull_request|not) | {n:.number, t:.title, labels:[.labels[].name]}'
-gh api "repos/karimDevWM/docuforge/pulls?state=open" --jq '.[] | {n:.number,t:.title,draft:.draft}'
+gh api "repos/{owner}/{repo}/pulls?state=open" --jq '.[] | {n:.number,t:.title,draft:.draft}'
 ```
 
 Group open tickets by `stage:*` and show, per stage, the next actor and command.

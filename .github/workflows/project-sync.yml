@@ -1,0 +1,80 @@
+# Keep the Projects v2 board in step with issue labels.
+#
+# WHY THIS EXISTS AS A WORKFLOW, not as something an agent does directly:
+# agents work in Claude Code cloud sessions, which are restricted to repository-scoped REST
+# (`repos/{owner}/{repo}/...`) and cannot reach GraphQL or `/orgs/...` at all. So an agent can
+# set a `stage:*` label but can never write to the board itself.
+#
+# That constraint produced a better design than the one we would have chosen freely: the
+# privileged credential lives in Actions, and agents trigger it by doing what they already do —
+# labelling. No agent ever holds a project-scoped token. See .claude/policies/guardrails.md.
+name: project sync
+
+on:
+  issues:
+    types: [opened, reopened, labeled, closed]
+  # `pull_request`, not `pull_request_target`: the latter runs with repository secrets in the
+  # base-repo context and is the classic path to secret exfiltration via a malicious fork. This
+  # repository takes no fork PRs, so plain `pull_request` gets the secrets it needs with none of
+  # that exposure.
+  pull_request:
+    types: [opened, reopened, ready_for_review, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One board write at a time per item: rapid label changes must not race.
+  group: project-sync-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: sync to board
+    runs-on: ubuntu-latest
+    # Skip entirely until the board is configured, so the repo is not red before then.
+    if: ${{ vars.PROJECT_NUMBER != '' && vars.PROJECT_ORG != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/github
+          sparse-checkout-cone-mode: false
+
+      # GITHUB_TOKEN "is scoped to the repository level and cannot access projects"
+      # (GitHub docs). An App installation token is short-lived and scoped, unlike a classic PAT.
+      - name: Mint an App installation token
+        id: token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.PROJECT_APP_ID }}
+          private-key: ${{ secrets.PROJECT_APP_PRIVATE_KEY }}
+          owner: ${{ vars.PROJECT_ORG }}
+
+      - name: Determine the target stage
+        id: stage
+        env:
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          set -euo pipefail
+          stage=""
+          case "$ACTION" in
+            labeled)  [[ "$LABEL" == stage:* ]] && stage="$LABEL" ;;
+            closed)   [[ "$MERGED" == "true" ]] && stage="stage:merged" || stage="stage:released" ;;
+            opened|reopened|ready_for_review) stage="" ;;   # add to the board, leave Stage alone
+          esac
+          echo "value=$stage" >> "$GITHUB_OUTPUT"
+          echo "target stage: ${stage:-<none, add only>}"
+
+      - name: Sync the item
+        env:
+          GH_TOKEN:       ${{ steps.token.outputs.token }}
+          ORG:            ${{ vars.PROJECT_ORG }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+          REPO:           ${{ github.repository }}
+          NUMBER:         ${{ github.event.issue.number || github.event.pull_request.number }}
+          ITEM_TYPE:      ${{ github.event.issue && 'Issue' || 'PullRequest' }}
+          TARGET_STAGE:   ${{ steps.stage.outputs.value }}
+          FIELD_NAME:     Stage
+        run: ./scripts/github/project-sync.sh

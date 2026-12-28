@@ -11,7 +11,7 @@ Triage this incoming report. Do **not** create an issue yet — triage is a gate
 ## Steps
 
 1. **Duplicate check** — search existing issues:
-   `gh api "repos/karimDevWM/docuforge/issues?state=all&per_page=100" --jq '.[] | "\(.number) \(.title)"'`
+   `gh api "repos/{owner}/{repo}/issues?state=all&per_page=100" --jq '.[] | "\(.number) \(.title)"'`
    If a duplicate exists, say so with the number and stop.
 2. **Classify** — bug, feature, chore, docs, security, or spike. A bug requires that current
    behaviour contradicts a documented or reasonably expected behaviour. "I would prefer it

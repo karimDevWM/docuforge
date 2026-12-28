@@ -103,13 +103,18 @@ from a local price table — there is no billing API to reconcile against, and t
 ```
 
 ```bash
-./scripts/github/bootstrap-protection.sh  # branch protection   — run locally, needs admin scope
-./scripts/github/bootstrap-board.sh       # the Kanban project  — run locally, needs GraphQL
+./scripts/github/bootstrap-protection.sh  # branch protection  — run locally, needs admin scope
+./scripts/github/bootstrap-board.sh       # the Kanban project — run locally
 ```
 
-The last two use GitHub APIs a Claude Code cloud session cannot reach (Projects v2 is
-GraphQL-only; branch protection needs an admin token). They are committed as scripts so the step
-is reproducible rather than remembered.
+The last two use GitHub APIs a Claude Code cloud session cannot reach: cloud sessions are
+confined to repository-scoped REST, with GraphQL and `/orgs/...` refused outright. They are
+committed as scripts so the step is reproducible rather than remembered.
+
+Once the board exists, agents move cards by setting a `stage:*` label and the `project sync`
+workflow does the write with a GitHub App token — **no agent ever holds a project credential**.
+Setup: [`docs/org-migration.md`](docs/org-migration.md) · reasoning:
+[ADR-0007](docs/adr/0007-organization-owned-project-board.md).
 
 ---
 

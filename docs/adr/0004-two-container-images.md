@@ -19,8 +19,8 @@ a few megabytes of static files.
 **Two images**, versioned and released together under the same tag:
 
 ```
-ghcr.io/karimdevwm/docuforge-backend     JRE + LibreOffice + Tesseract
-ghcr.io/karimdevwm/docuforge-frontend    nginx + static bundle
+ghcr.io/<owner>/docuforge-backend     JRE + LibreOffice + Tesseract
+ghcr.io/<owner>/docuforge-frontend    nginx + static bundle
 ```
 
 A frontend-only change never rebuilds or re-pulls the ~1 GB backend image. nginx serves static

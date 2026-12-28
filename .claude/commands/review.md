@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob, Bash
 
 Review the pull request for issue **#$1**.
 
-Find it: `gh api "repos/karimDevWM/docuforge/pulls?state=open" --jq '.[] | select(.title|contains("#$1")) | {number,head:.head.ref}'`
+Find it: `gh api "repos/{owner}/{repo}/pulls?state=open" --jq '.[] | select(.title|contains("#$1")) | {number,head:.head.ref}'`
 
 ## Two independent reviewers — run both
 
@@ -17,7 +17,7 @@ architecture (dependency direction, engine isolation, state-machine ownership) �
 
 Also verify CI is actually green — read the checks, do not trust the PR body:
 ```bash
-gh api repos/karimDevWM/docuforge/commits/<sha>/check-runs --jq '.check_runs[] | "\(.name): \(.conclusion)"'
+gh api repos/{owner}/{repo}/commits/<sha>/check-runs --jq '.check_runs[] | "\(.name): \(.conclusion)"'
 ```
 
 ### 2. `security-auditor` — only if the diff touches uploads, parsing, process invocation,

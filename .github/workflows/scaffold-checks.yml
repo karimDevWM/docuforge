@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Hooks block what they must and allow normal work
         run: ./scripts/test-hooks.sh
+      - name: Board sync maps every stage label to the right option
+        run: ./scripts/test-project-sync.sh
 
   shell:
     name: shell syntax
@@ -49,10 +51,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Workflow YAML parses
+        run: |
+          python3 -c "
+          import pathlib, sys, yaml
+          for f in sorted(pathlib.Path('.github').rglob('*.yml')):
+              yaml.safe_load(f.read_text()); print('ok ', f)
+          " || { pip install --quiet pyyaml && python3 -c "
+          import pathlib, yaml
+          for f in sorted(pathlib.Path('.github').rglob('*.yml')):
+              yaml.safe_load(f.read_text()); print('ok ', f)
+          "; }
       - name: JSON files parse
         run: |
           set -euo pipefail
-          for f in .claude/settings.json .claude/metrics/pricing.json scripts/github/backlog.json; do
+          for f in .claude/settings.json .claude/metrics/pricing.json scripts/github/backlog.json scripts/fixtures/project-fields.json; do
             python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f"
             echo "ok  $f"
           done

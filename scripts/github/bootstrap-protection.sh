@@ -6,7 +6,7 @@
 # Local hooks (.claude/hooks/guard-git.sh) only bind agents working in this checkout.
 # These rules bind everyone, including a human in a hurry. Both layers are wanted.
 set -euo pipefail
-REPO="${REPO:-karimDevWM/docuforge}"
+REPO="${REPO:-$(git config --get remote.origin.url | sed -E 's#.*github\.com[:/]+([^/]+/[^/.]+)(\.git)?/?$#\1#')}"
 
 gh auth status >/dev/null 2>&1 || { echo "run: gh auth login"; exit 1; }
 

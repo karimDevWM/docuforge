@@ -43,8 +43,8 @@ Document and be ready to execute:
 
 ```bash
 # repoint :latest at the previous good version
-docker buildx imagetools create -t ghcr.io/karimdevwm/docuforge-backend:latest \
-  ghcr.io/karimdevwm/docuforge-backend:<previous-good>
+docker buildx imagetools create -t ghcr.io/<owner>/docuforge-backend:latest \
+  ghcr.io/<owner>/docuforge-backend:<previous-good>
 ```
 
 Then open a `p0` incident issue stating what broke, which version is live, and what will land

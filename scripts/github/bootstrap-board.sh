@@ -8,7 +8,7 @@
 #
 # Requires: gh auth login  with scopes  repo, project, read:org
 set -euo pipefail
-REPO="${REPO:-karimDevWM/docuforge}"
+REPO="${REPO:-$(git config --get remote.origin.url | sed -E 's#.*github\.com[:/]+([^/]+/[^/.]+)(\.git)?/?$#\1#')}"
 OWNER="${REPO%%/*}"
 TITLE="${TITLE:-DocuForge Delivery}"
 

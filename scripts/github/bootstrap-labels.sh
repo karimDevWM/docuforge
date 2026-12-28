@@ -2,7 +2,7 @@
 # Create the label taxonomy and the epic milestones. Idempotent: re-running updates in place.
 # Needs only repo scope, so it runs from a Claude Code cloud session.
 set -euo pipefail
-REPO="${REPO:-karimDevWM/docuforge}"
+REPO="${REPO:-$(git config --get remote.origin.url | sed -E 's#.*github\.com[:/]+([^/]+/[^/.]+)(\.git)?/?$#\1#')}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 label() { # name colour description

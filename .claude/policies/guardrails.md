@@ -48,6 +48,25 @@ a finding.
 Warns at 75% of the per-ticket token ceiling; blocks **new subagent spawns** at 100%. It never
 interrupts work already running. See `budget.md`.
 
+## Credential boundary: agents never hold a project token
+
+Agents in Claude Code cloud sessions are confined to repository-scoped REST
+(`repos/{owner}/{repo}/...`); GraphQL and `/orgs/...` are refused outright. That is a property
+of where they run, not a setting — no token lifts it.
+
+So board writes work like this instead:
+
+```
+agent sets stage:* label  →  (repo-scoped REST, already allowed)
+    │
+    └─> `project sync` workflow  →  GitHub App installation token  →  Projects v2 REST
+```
+
+The privileged credential lives in Actions. The agent triggers the write by labelling and can
+never perform it, so compromising an agent yields no board access. Keep it that way: do not add
+a project-scoped token to this repository's agent configuration, and do not move the board write
+into an agent. See [ADR-0007](../../docs/adr/0007-organization-owned-project-board.md).
+
 ## GitHub-side guardrails (configured on the repository, not here)
 
 These must be set once via `scripts/github/bootstrap-protection.sh`:

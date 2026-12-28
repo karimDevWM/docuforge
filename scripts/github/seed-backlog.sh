@@ -6,7 +6,8 @@
 #   ./seed-backlog.sh            create the issues
 #   ./seed-backlog.sh --dry-run  print what would be created
 set -euo pipefail
-REPO="${REPO:-karimDevWM/docuforge}" DRY="${1:-}"
+REPO="${REPO:-$(git config --get remote.origin.url | sed -E 's#.*github\.com[:/]+([^/]+/[^/.]+)(\.git)?/?$#\1#')}"
+DRY="${1:-}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 python3 - "$REPO" "$DRY" "$HERE" <<'PY'

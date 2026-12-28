@@ -66,4 +66,4 @@ State your reasoning for each in one line.
 2. Criteria must be observable by a tester with no access to the source.
 3. One ticket, one outcome. If it needs "and", split it.
 4. Never write an implementation plan — that is `lead-developer`'s work.
-5. Create issues with `gh api repos/karimDevWM/docuforge/issues`, never GraphQL (unavailable here).
+5. Create issues with `gh api repos/{owner}/{repo}/issues`, never GraphQL (unavailable here).

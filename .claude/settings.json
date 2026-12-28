@@ -34,7 +34,7 @@
       "Bash(git checkout:*)",
       "Bash(git branch:*)",
       "Bash(docker compose:*)",
-      "Bash(gh api repos/karimDevWM/docuforge:*)",
+      "Bash(gh api repos/{owner}/{repo}:*)",
       "Read(./**)",
       "Grep(./**)",
       "Glob(./**)"

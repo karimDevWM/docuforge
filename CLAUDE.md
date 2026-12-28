@@ -266,7 +266,11 @@ Ten agents, defined in `.claude/agents/`. Full description and diagrams in
 5. **Recurrence rule.** A review finding raised twice becomes a written convention in this
    file, proposed by `lead-developer`. This is how the system gets cheaper over time.
 6. **Never invent product scope.** Only the human and `ticket-manager` decide what is built.
-7. **Cite, don't guess.** When reporting a test result or a security finding, quote the
+7. **To move a card on the board, set the `stage:*` label — never call the Projects API.**
+   You cannot reach it: cloud sessions are limited to `repos/{owner}/{repo}/...` REST. The
+   `project sync` workflow holds the credential and does the write. This is deliberate
+   ([ADR-0007](docs/adr/0007-organization-owned-project-board.md)).
+8. **Cite, don't guess.** When reporting a test result or a security finding, quote the
    actual output. A plausible summary of a run that did not happen is the worst failure mode here.
 
 ---
