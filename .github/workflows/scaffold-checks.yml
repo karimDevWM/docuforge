@@ -21,7 +21,7 @@ jobs:
     name: guardrail hooks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Hooks block what they must and allow normal work
         run: ./scripts/test-hooks.sh
       - name: Board sync maps every stage label to the right option
@@ -31,7 +31,7 @@ jobs:
     name: shell syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: bash -n every script
         run: |
           set -euo pipefail
@@ -47,8 +47,8 @@ jobs:
     name: json, python and the generated backlog
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: '3.12'
       - name: Workflow YAML parses
@@ -95,7 +95,7 @@ jobs:
     name: agent and skill definitions
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Every agent declares a name, description and model
         run: |
           python3 - <<'PY'

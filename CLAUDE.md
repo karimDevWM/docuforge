@@ -189,6 +189,19 @@ These are requirements, not suggestions. Epic **E5** tracks them.
 - Naming `V<n>__snake_case_description.sql`. Tables and columns `snake_case`, tables plural.
 - No business logic in the database. No triggers, no stored procedures.
 
+### CI/CD
+- **Pin every third-party action to a full-length commit SHA**, with the tag as a trailing
+  comment: `uses: actions/checkout@11d5960...  # v4`. A tag is mutable and can be repointed at
+  hostile code; this repository already pins container base images by digest, and actions are
+  the same supply chain.
+- Workflows declare the least `permissions:` they need. `GITHUB_TOKEN` defaults to read-only.
+- Use `pull_request`, never `pull_request_target`, unless a fork PR genuinely needs secrets —
+  `pull_request_target` runs with repository secrets in the base-repo context and is the usual
+  route to secret exfiltration.
+- Pass `${{ github.event.* }}` values into a step through `env:`, never by interpolating them
+  directly into a `run:` block, which is script injection.
+- Only `fullstack-devops-engineer` edits `.github/workflows/**`; a hook enforces it.
+
 ### Commits & branches
 - Branches: `feature/<issue>-<kebab-slug>`, `fix/<issue>-<kebab-slug>`, `chore/<slug>`.
 - **Conventional Commits**: `feat(pdf2docx): detect table borders (#42)`.
