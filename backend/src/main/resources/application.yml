@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: docuforge-backend
+  mvc:
+    # Route framework-level errors (404 and friends) through ProblemDetail as well, so a client
+    # never meets two different error shapes depending on how far the request got.
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: ${DOCUFORGE_MAX_UPLOAD:50MB}
+      max-request-size: ${DOCUFORGE_MAX_UPLOAD:50MB}
+
+server:
+  error:
+    # Never leak internals to a client.
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
+  shutdown: graceful
+
+docuforge:
+  api:
+    version: 0.1.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    version: openapi_3_1
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.docuforge: ${DOCUFORGE_LOG_LEVEL:INFO}
