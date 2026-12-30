@@ -290,7 +290,7 @@ The hooks are plain scripts with JSON on stdin, so they are testable without run
 printf '{"tool_input":{"command":"git push --force origin develop"}}' \
   | .claude/hooks/guard-git.sh; echo "exit=$?"   # expect 2
 
-printf '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_name":"lead-developer"}' \
+printf '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_type":"lead-developer"}' \
   | .claude/hooks/guard-pipeline-owner.sh; echo "exit=$?"   # expect 2
 ```
 
@@ -304,8 +304,11 @@ Every rule in `.claude/policies/guardrails.md` was verified this way before bein
 Stated plainly, so nobody discovers them at a bad moment.
 
 1. **Cost is an estimate.** No billing API; the price table is maintained by hand.
-2. **Agent attribution depends on the hook payload.** If `agent_name` is absent, the row is
-   attributed to `main-session` rather than being dropped.
+2. **Agent attribution depends on the hook payload's `agent_type`.** It is present only when the
+   hook fires inside a subagent or the session was started with `--agent`; in the main session it
+   is absent and the row is attributed to `main-session` rather than being dropped. The field name
+   matters: an earlier version read `agent_name`, which does not exist, and silently attributed
+   everything to the main session while the pipeline-owner guard admitted every agent.
 3. **Ticket attribution comes from the branch name.** Work on `develop` or a detached HEAD has a
    `null` ticket and appears only in the totals.
 4. **`guard-pipeline-owner` binds agents, not humans.** The human can always edit workflows; the
