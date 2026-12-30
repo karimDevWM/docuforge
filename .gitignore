@@ -42,3 +42,6 @@ blob-report/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Maven wrapper distribution (downloaded on first use)
+.mvn/wrapper/maven-wrapper.jar
