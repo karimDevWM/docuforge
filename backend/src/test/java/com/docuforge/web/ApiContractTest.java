@@ -8,8 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
+
+import com.docuforge.support.PostgresIntegrationTest;
 
 /**
  * The skeleton's observable contract: it starts, it reports readiness, and it publishes an OpenAPI
@@ -19,9 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
  * document (ADR-0003), so if it stops being served or drops to 3.0 the frontend build breaks in a
  * way that is tedious to trace back here.
  */
-@SpringBootTest
 @AutoConfigureMockMvc
-class ApiContractTest {
+class ApiContractTest extends PostgresIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;

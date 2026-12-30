@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
@@ -22,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.docuforge.common.DocumentRejectedException;
 import com.docuforge.common.ErrorCode;
 import com.docuforge.common.ResourceNotFoundException;
+import com.docuforge.support.PostgresIntegrationTest;
 
 /**
  * The error contract: every failure is problem+json, and nothing internal or user-supplied leaks.
@@ -30,9 +30,8 @@ import com.docuforge.common.ResourceNotFoundException;
  * real MVC stack rather than by calling the handler directly, which would prove nothing about how
  * Spring actually serialises the response.
  */
-@SpringBootTest
 @AutoConfigureMockMvc
-class GlobalExceptionHandlerTest {
+class GlobalExceptionHandlerTest extends PostgresIntegrationTest {
 
     /** A string that would be a privacy incident if it ever reached a response body. */
     private static final String SECRET_CONTENT = "ACME-CONFIDENTIAL-MERGER-MEMO";
