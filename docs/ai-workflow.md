@@ -1,6 +1,6 @@
 # The DocuForge AI workflow
 
-Ten agents, nine commands, seven hooks, three policies. This document explains what each is for,
+Ten agents, ten commands, nine hooks, three policies. This document explains what each is for,
 how work moves between them, and where the system is deliberately prevented from trusting itself.
 
 Everything lives under `.claude/`. The entry points are the slash commands; everything else is

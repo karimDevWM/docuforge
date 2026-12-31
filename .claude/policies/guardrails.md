@@ -20,6 +20,25 @@ in `policies/workflow.md` as a policy, not here.
 | deleting a published tag | a bad release is superseded, never erased |
 | `rm -rf` outside build output / scratchpad | blast radius |
 
+## Hard blocks — `guard-stage.sh` (PreToolUse: Bash)
+
+Refuses a `stage:*` label that skips forward past the next stage. Moving backwards is allowed —
+rework is normal. Reading the current stage from GitHub rather than from the agent's belief is
+the point: the agent that skipped a stage is the one that thinks it did not.
+
+## Hard blocks — `guard-merge.sh` (PreToolUse: Bash)
+
+A merge is refused unless GitHub itself confirms, independently of anything the agent says:
+
+| Checked | Why |
+|---|---|
+| base is `develop` | `main` is promoted by a release PR the human approves |
+| latest review is APPROVED | not merely "a review exists" — a later CHANGES_REQUESTED wins |
+| zero unresolved review threads | an unresolved thread is an unanswered objection |
+| zero failing checks | a check still running is not a pass |
+| linked issue has `Verdict: VERIFIED` | this is what #53 merged without |
+| fewer than 2 REJECTED verdicts | the test-fix loop breaker |
+
 ## Hard blocks — `guard-secrets.sh` (PreToolUse: Write, Edit, Bash)
 
 - Writing `.env`, `.env.*`, `*.pem`, `*.p12`, `*.jks`, `*id_rsa*`, `*.keystore`.

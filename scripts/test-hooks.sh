@@ -55,6 +55,17 @@ t "engineer allowed"           '{"tool_name":"Edit","tool_input":{"file_path":".
 t "human allowed"              '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"}}'                                          guard-pipeline-owner.sh 0
 t "source edits unaffected"    '{"tool_name":"Edit","tool_input":{"file_path":"backend/src/A.java"},"agent_name":"lead-developer"}'                   guard-pipeline-owner.sh 0
 
+echo "guard-stage.sh — the stage machine is a wall, not a suggestion"
+t "unknown stage blocked"      '{"tool_input":{"command":"gh api repos/o/r/issues/4/labels -X POST -f labels[]=stage:nonsense"}}' guard-stage.sh 2
+t "non-stage label ignored"    '{"tool_input":{"command":"gh api repos/o/r/issues/4/labels -X POST -f labels[]=type:bug"}}'       guard-stage.sh 0
+t "label removal ignored"      '{"tool_input":{"command":"gh api repos/o/r/issues/4/labels/stage:ready -X DELETE"}}'              guard-stage.sh 0
+t "unrelated command ignored"  '{"tool_input":{"command":"gh issue list"}}'                                                       guard-stage.sh 0
+
+echo "guard-merge.sh — merge only against evidence"
+t "merge to main blocked"      '{"tool_input":{"command":"gh api repos/o/r/pulls/9/merge -X PUT -f base=main"}}'                  guard-merge.sh 2
+t "merge without a PR number"  '{"tool_input":{"command":"gh pr merge --squash"}}'                                                guard-merge.sh 2
+t "unrelated command ignored"  '{"tool_input":{"command":"gh pr list"}}'                                                          guard-merge.sh 0
+
 echo
 echo "  passed $pass, failed $fail"
 [ "$fail" -eq 0 ] || exit 1
