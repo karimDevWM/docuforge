@@ -54,7 +54,10 @@ ticket=$(git -C "$root" rev-parse --abbrev-ref HEAD 2>/dev/null \
 # Only count turns we have not already billed, using a per-session high-water mark.
 # Key the mark on the TRANSCRIPT, not the agent name. Each subagent has its own transcript, so
 # a per-agent key made several agents keep independent offsets into one shared file.
-mark="$root/.claude/metrics/.offset-$(printf '%s' "$transcript" | sha1sum | cut -c1-16)"
+# sha256, not sha1. The hash only names a file -- there is nothing sensitive about it -- but
+# static analysis flags SHA-1 wherever it appears, and arguing context with a scanner costs more
+# than the one-word change.
+mark="$root/.claude/metrics/.offset-$(printf '%s' "$transcript" | sha256sum | cut -c1-16)"
 seen=0; [ -r "$mark" ] && seen=$(cat "$mark" 2>/dev/null || echo 0)
 total=$(wc -l < "$transcript" 2>/dev/null || echo 0)
 [ "$total" -gt "$seen" ] || exit 0
