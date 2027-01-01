@@ -8,7 +8,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -93,13 +92,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> createResponseEntity(
             Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
         if (body instanceof ProblemDetail detail) {
-            boolean notFound = statusCode.value() == HttpStatus.NOT_FOUND.value();
-            ErrorCode code = notFound ? ErrorCode.NOT_FOUND : ErrorCode.INTERNAL;
+            ErrorCode code =
+                    switch (statusCode.value()) {
+                        case 404 -> ErrorCode.NOT_FOUND;
+                        case 405 -> ErrorCode.METHOD_NOT_ALLOWED;
+                        default -> ErrorCode.INTERNAL;
+                    };
             detail.setType(URI.create(code.type()));
             detail.setTitle(code.title());
             detail.setProperty("code", code.slug());
             detail.setProperty("timestamp", Instant.now().toString());
-            if (notFound) {
+            if (code == ErrorCode.NOT_FOUND) {
                 // Spring's default detail is "No static resource <path>.", which tells a client
                 // about the resolver chain and confirms how the path was interpreted. The path is
                 // already echoed in `instance`; the mechanism behind it is not the client's business.
