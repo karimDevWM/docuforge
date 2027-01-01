@@ -1,0 +1,78 @@
+// DocuForge development container. Usage and troubleshooting: .devcontainer/README.md
+{
+  "name": "DocuForge",
+  "build": { "dockerfile": "Dockerfile" },
+
+  "features": {
+    // Java 21 (Temurin). Maven is NOT installed: ./mvnw pins 3.9.11 and downloads it.
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "jdkDistro": "tem",
+      "installMaven": "false",
+      "installGradle": "false"
+    },
+    // Node 22 LTS for the Angular SPA (Angular 19+ needs >= 20.11 / 22).
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    // A private Docker daemon: Testcontainers, `docker compose up` and image builds work
+    // against localhost, with no access to the host's containers.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": true },
+    // gh: the hooks (guard-merge, guard-stage, session-start) call the GitHub API through it.
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Claude Code CLI. Needs Node, hence the install order below.
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/anthropics/devcontainer-features/claude-code"
+  ],
+
+  "remoteUser": "vscode",
+
+  "containerEnv": {
+    // Puts BOTH ~/.claude/ and .claude.json (login, settings, transcripts) inside the
+    // docuforge-claude-config volume, so a rebuild does not log you out.
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+
+  // Named volumes outlive the container: rebuilds keep the Claude login, the gh login and the
+  // Maven cache. `docker volume rm docuforge-claude-config` is how you log out for good.
+  "mounts": [
+    "source=docuforge-claude-config,target=/home/vscode/.claude,type=volume",
+    "source=docuforge-gh-config,target=/home/vscode/.config/gh,type=volume",
+    "source=docuforge-m2,target=/home/vscode/.m2,type=volume"
+  ],
+
+  "forwardPorts": [8080, 4200, 5432],
+  "portsAttributes": {
+    "8080": { "label": "backend API", "onAutoForward": "notify" },
+    "4200": { "label": "Angular dev server", "onAutoForward": "openBrowser" },
+    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" }
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "angular.ng-template",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-playwright.playwright",
+        "ms-azuretools.vscode-docker",
+        "github.vscode-github-actions",
+        "github.vscode-pull-request-github",
+        "timonwong.shellcheck",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "editor.formatOnSave": false
+      }
+    }
+  }
+}
