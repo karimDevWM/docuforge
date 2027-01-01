@@ -29,6 +29,11 @@ and stop.
 ## Apply
 
 ```bash
-gh api repos/{owner}/{repo}/issues/$1 -X PATCH -f body=@/tmp/claude-0/s/796132511656/scratchpad/issue-$1-body.md
+# Write the body to a temp file first; $CLAUDE_PROJECT_DIR keeps it off the session that
+# happened to author this command.
+BODY=$(mktemp) && cat > "$BODY" <<'MD'
+...the rewritten issue body...
+MD
+gh api repos/{owner}/{repo}/issues/$1 -X PATCH -f body=@"$BODY" && rm -f "$BODY"
 gh api repos/{owner}/{repo}/issues/$1/labels -f "labels[]=type:…" -f "labels[]=area:…"
 ```

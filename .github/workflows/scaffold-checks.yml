@@ -96,18 +96,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - name: Every agent declares a name, description and model
+      - name: Agent definitions are valid and launchable
+        run: ./scripts/validate-agents.py
+      - name: Skills declare a name and description
         run: |
           python3 - <<'PY'
           import pathlib, sys
           bad = []
-          for f in sorted(pathlib.Path(".claude/agents").glob("*.md")):
-              head = f.read_text().split("---")[1] if f.read_text().startswith("---") else ""
-              for key in ("name:", "description:", "model:"):
-                  if key not in head:
-                      bad.append(f"{f.name}: missing {key}")
-              if f.stem not in head:
-                  bad.append(f"{f.name}: frontmatter name does not match the filename")
           for f in sorted(pathlib.Path(".claude/skills").glob("*/SKILL.md")):
               head = f.read_text().split("---")[1] if f.read_text().startswith("---") else ""
               for key in ("name:", "description:"):
@@ -115,16 +110,5 @@ jobs:
                       bad.append(f"{f.parent.name}/SKILL.md: missing {key}")
           if bad:
               sys.exit("\n".join(bad))
-          print("agents and skills: ok")
-          PY
-      - name: Every agent in the model policy exists, and vice versa
-        run: |
-          python3 - <<'PY'
-          import json, pathlib, sys
-          policy = set(json.load(open(".claude/metrics/pricing.json"))["agent_model_policy"])
-          defined = {f.stem for f in pathlib.Path(".claude/agents").glob("*.md")}
-          if policy != defined:
-              sys.exit(f"policy-only: {sorted(policy - defined)}\n"
-                       f"agent-only:  {sorted(defined - policy)}")
-          print(f"{len(defined)} agents, all covered by the model policy")
+          print("skills: ok")
           PY

@@ -268,12 +268,26 @@ Ten agents, defined in `.claude/agents/`. Full description and diagrams in
 | `tester` | Sonnet | executes test cases against `:develop`, reports |
 | `release-manager` | Haiku | SemVer, changelog, tags, rollback |
 
+### How work actually runs
+
+`/deliver <n>` is the entry point. It runs a ticket from wherever it is to `stage:verified` and
+merges it, invoking each agent through the Agent tool and checking the gate between every stage.
+The single-stage commands (`/refine`, `/plan`, `/implement`, `/review`, `/test`) remain for when
+you want to drive one step by hand.
+
+**Doing the work yourself instead of invoking the agent is the failure this is built to prevent.**
+A pipeline nobody runs is documentation, and documentation does not catch the thing a reviewer
+would have caught.
+
 ### Rules that bind all agents
 
 1. **Stay in your lane.** If work belongs to another agent, hand off; do not do it yourself.
 2. **Loop breakers.** Max **3** review rounds per PR, max **2** test-fix cycles per ticket.
    On exceeding either, stop and escalate to the human. Do not keep going politely.
-3. **No agent merges its own PR.** No agent approves its own work.
+3. **No agent approves its own work, and no author merges their own PR.** The orchestrator may
+   squash-merge into `develop` once `lead-developer` has APPROVED and `tester` has returned
+   VERIFIED with evidence — `guard-merge.sh` verifies both against GitHub and blocks the merge
+   otherwise. `main` is never an agent's to merge; promotion is a release PR the human approves.
 4. **Budget.** If a ticket exceeds its token ceiling (`.claude/policies/budget.md`),
    stop and report rather than continue.
 5. **Recurrence rule.** A review finding raised twice becomes a written convention in this
