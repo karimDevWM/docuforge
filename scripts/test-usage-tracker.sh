@@ -79,6 +79,34 @@ before=$(rows)
 fire "{\"hook_event_name\":\"SubagentStop\",\"session_id\":\"s1\",\"cwd\":\"$PWD\",\"agent_type\":\"lead-developer\",\"agent_id\":\"ag_1\",\"transcript_path\":\"$WORK/main.jsonl\",\"agent_transcript_path\":\"$WORK/agent.jsonl\"}"
 ck "idempotent"                  "$(rows)"                 "$before"
 
+# Hashers "missing": stubs that fail with no output, as a shell does for an absent command,
+# shadow the real ones on PATH. Before the fix an empty hash gave every transcript the single
+# mark `.offset-`, so the second transcript below was treated as already billed.
+stub() { mkdir -p "$1"; for c in "${@:2}"; do
+           printf '#!/bin/sh\nexit 127\n' > "$1/$c"; chmod +x "$1/$c"; done; }
+stub "$WORK/no-sha"  sha256sum shasum openssl
+stub "$WORK/no-hash" sha256sum shasum openssl cksum
+for n in 4 5 6; do
+  printf '{"type":"assistant","message":{"model":"claude-haiku-5-5","usage":{"input_tokens":%s,"output_tokens":1},"content":[]}}\n' "$n$n" \
+    > "$WORK/agent$n.jsonl"
+done
+fire_with() { printf '%s' "$2" | PATH="$1:$PATH" .claude/hooks/track-usage.sh >/dev/null 2>&1; }
+sub() { printf '{"hook_event_name":"SubagentStop","session_id":"s1","cwd":"%s","agent_type":"tester","agent_transcript_path":"%s"}' "$PWD" "$1"; }
+
+echo "without sha256sum, shasum or openssl, transcripts still get distinct marks"
+before=$(rows)
+fire_with "$WORK/no-sha" "$(sub "$WORK/agent4.jsonl")"
+fire_with "$WORK/no-sha" "$(sub "$WORK/agent5.jsonl")"
+ck "both transcripts billed"     "$(( $(rows) - before ))" "2"
+ck "second row has its own input" "$(last .tokens.input)"  "55"
+ck "no shared empty-key mark"    "$([ -e .claude/metrics/.offset- ] && echo present || echo absent)" "absent"
+
+echo "with no hasher at all, write no row rather than share a mark"
+before=$(rows)
+fire_with "$WORK/no-hash" "$(sub "$WORK/agent6.jsonl")"
+ck "row count unchanged"         "$(rows)"                 "$before"
+ck "no shared empty-key mark"    "$([ -e .claude/metrics/.offset- ] && echo present || echo absent)" "absent"
+
 echo
 echo "  passed $pass, failed $fail"
 [ "$fail" -eq 0 ] || exit 1

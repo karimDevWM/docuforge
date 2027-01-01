@@ -57,7 +57,23 @@ ticket=$(git -C "$root" rev-parse --abbrev-ref HEAD 2>/dev/null \
 # sha256, not sha1. The hash only names a file -- there is nothing sensitive about it -- but
 # static analysis flags SHA-1 wherever it appears, and arguing context with a scanner costs more
 # than the one-word change.
-mark="$root/.claude/metrics/.offset-$(printf '%s' "$transcript" | sha256sum | cut -c1-16)"
+#
+# The key must never come out empty. A missing hasher makes the pipeline print nothing, every
+# transcript then shares `.offset-`, and one transcript's offset silently swallows another's
+# rows. So try each hasher in turn, accept only output of the expected shape, and fall back to
+# cksum, which POSIX requires. If even that fails, write no row -- same rule as above.
+path_key() {
+  local h k
+  for h in "sha256sum" "shasum -a 256" "openssl dgst -sha256 -r"; do
+    k=$(printf '%s' "$1" | $h 2>/dev/null | cut -c1-16)
+    [[ "$k" =~ ^[0-9a-f]{16}$ ]] && { printf '%s' "$k"; return 0; }
+  done
+  k=$(printf '%s' "$1" | cksum 2>/dev/null | awk '{print "ck" $1 "-" $2}')
+  [[ "$k" =~ ^ck[0-9]+-[0-9]+$ ]] && { printf '%s' "$k"; return 0; }
+  return 1
+}
+key=$(path_key "$transcript") || exit 0
+mark="$root/.claude/metrics/.offset-$key"
 seen=0; [ -r "$mark" ] && seen=$(cat "$mark" 2>/dev/null || echo 0)
 total=$(wc -l < "$transcript" 2>/dev/null || echo 0)
 [ "$total" -gt "$seen" ] || exit 0
