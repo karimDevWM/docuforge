@@ -6,6 +6,8 @@ import java.util.List;
 import com.docuforge.job.DocumentFormat;
 import com.docuforge.job.FormatPair;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * What the service publishes about itself.
  *
@@ -16,10 +18,15 @@ import com.docuforge.job.FormatPair;
  *     a {@link Duration} as a number of seconds
  */
 public record CapabilitiesResponse(
-        List<ConversionPair> formatPairs, long maxUploadBytes, String retentionTtl, boolean ocrAvailable) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ConversionPair> formatPairs,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long maxUploadBytes,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String retentionTtl,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean ocrAvailable) {
 
     /** Kept separate from the domain type so that moving the latter (#7) cannot change the API. */
-    public record ConversionPair(DocumentFormat source, DocumentFormat target) {}
+    public record ConversionPair(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) DocumentFormat source,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) DocumentFormat target) {}
 
     public static CapabilitiesResponse of(
             List<FormatPair> pairs, long maxUploadBytes, Duration retentionTtl, boolean ocrAvailable) {
