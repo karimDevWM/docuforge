@@ -84,7 +84,12 @@ protect() {
     required_linear_history: false
   }' | gh api "repos/$REPO/branches/$branch/protection" -X PUT --input - >/dev/null
   echo "  PR required | no force-push | no deletion | conversations must resolve | approvals: $APPROVALS | admins bound: $ENFORCE_ADMINS"
-  [ -z "$CHECKS" ] && echo "  (no required status checks -- set CHECKS=... once runners are working)"
+  # An `if`, not `[ ... ] && echo`. As the last statement of a function the AND-list's exit status
+  # becomes the function's own, so with CHECKS set this returned 1 and `set -e` killed the script
+  # after the first branch -- silently, leaving main half-configured with no error printed.
+  if [ -z "$CHECKS" ]; then
+    echo "  (no required status checks -- set CHECKS=... once runners are working)"
+  fi
 }
 
 if [ -n "$CHECKS" ]; then

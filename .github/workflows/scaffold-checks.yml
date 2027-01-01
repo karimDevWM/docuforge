@@ -26,6 +26,8 @@ jobs:
         run: ./scripts/test-hooks.sh
       - name: Board sync maps every stage label to the right option
         run: ./scripts/test-project-sync.sh
+      - name: Branch-protection script reaches both branches
+        run: ./scripts/test-bootstrap-protection.sh
 
   shell:
     name: shell syntax
