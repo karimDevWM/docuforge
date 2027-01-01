@@ -29,6 +29,18 @@ APPROVALS="${APPROVALS:-0}"
 #   guardrail hooks ; shell syntax ; data and backlog ; agent and skill definitions
 # Third-party checks you may also want: SonarCloud Code Analysis
 CHECKS="${CHECKS:-}"
+#
+# ENFORCE_ADMINS: whether the rules bind repository admins too.
+#
+# Default is now 1. With 0, anyone holding an admin token bypasses protection and GitHub merely
+# logs "Bypassed rule violations" -- and that includes an agent using an admin-scoped token, which
+# makes "agents never push to main" rest entirely on a local hook that only binds an agent working
+# in a checkout that loaded it. Server-side enforcement should not have a hole the size of the
+# token the automation already holds.
+#
+# You are not locking yourself out: protection can always be turned off again from repository
+# settings, or by re-running this script with ENFORCE_ADMINS=0.
+ENFORCE_ADMINS="${ENFORCE_ADMINS:-1}"
 
 # Probe what we actually need -- admin on this repository -- rather than `gh auth status`,
 # which reports a failure in environments where gh authenticates fine from GH_TOKEN.
@@ -52,12 +64,14 @@ fi
 protect() {
   local branch=$1
   echo "Protecting $branch..."
-  jq -n --argjson approvals "$APPROVALS" --arg checks "$CHECKS" '{
+  local enforce=false
+  [ "$ENFORCE_ADMINS" = "1" ] && enforce=true
+  jq -n --argjson approvals "$APPROVALS" --arg checks "$CHECKS" --argjson enforce "$enforce" '{
     required_status_checks:
       (if ($checks | length) > 0
        then { strict: true, contexts: ($checks | split(";") | map(gsub("^ +| +$"; "")) | map(select(length > 0))) }
        else null end),
-    enforce_admins: false,
+    enforce_admins: $enforce,
     required_pull_request_reviews: {
       required_approving_review_count: $approvals,
       dismiss_stale_reviews: true,
@@ -69,7 +83,7 @@ protect() {
     allow_deletions: false,
     required_linear_history: false
   }' | gh api "repos/$REPO/branches/$branch/protection" -X PUT --input - >/dev/null
-  echo "  PR required | no force-push | no deletion | conversations must resolve | approvals: $APPROVALS"
+  echo "  PR required | no force-push | no deletion | conversations must resolve | approvals: $APPROVALS | admins bound: $ENFORCE_ADMINS"
   [ -z "$CHECKS" ] && echo "  (no required status checks -- set CHECKS=... once runners are working)"
 }
 
@@ -113,4 +127,10 @@ gh api "repos/$REPO/actions/permissions/workflow" -X PUT \
 echo
 echo "Verify a direct push is refused:"
 echo "    git checkout develop && git commit --allow-empty -m probe && git push origin develop"
-echo "  It must fail with 'protected branch'. If it succeeds, protection did not apply."
+if [ "$ENFORCE_ADMINS" = "1" ]; then
+  echo "  It must fail with 'protected branch'."
+else
+  echo "  With ENFORCE_ADMINS=0 an admin is EXEMPT: the push succeeds and GitHub prints"
+  echo "  'Bypassed rule violations'. That message means protection applied and let you"
+  echo "  through -- not that it failed. A non-admin is refused."
+fi
