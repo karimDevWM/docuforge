@@ -28,6 +28,8 @@ jobs:
         run: ./scripts/test-project-sync.sh
       - name: Branch-protection script reaches both branches
         run: ./scripts/test-bootstrap-protection.sh
+      - name: Usage ledger attributes tokens to the right agent
+        run: ./scripts/test-usage-tracker.sh
 
   shell:
     name: shell syntax

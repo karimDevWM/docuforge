@@ -10,9 +10,15 @@ measurable, and never present an estimate as a bill.
 
 ## What is genuinely available
 
-Every assistant turn in the session transcript (JSONL) carries a `model` and a `usage` object:
+Every assistant turn in a transcript (JSONL) carries a `model` and a `usage` object:
 `input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`.
-Subagent turns appear with their own model. So **per-agent, per-model token counts are real data**.
+
+**Which transcript you read is the whole correctness of this.** On `SubagentStop`,
+`transcript_path` is the *main session's* transcript; the subagent's own is
+`agent_transcript_path`, in a nested `subagents/` folder. Reading the former charges every
+subagent for the orchestrator's turns, and it is invisible until you notice several agents
+reporting byte-identical figures. `scripts/test-usage-tracker.sh` fails the build if that
+regresses.
 
 ## What is not available
 
@@ -23,7 +29,7 @@ such. Do not state a dollar figure as the amount charged.
 ## Moving parts
 
 ```
-.claude/hooks/track-usage.sh     SubagentStop + Stop → parse transcript → append a ledger row
+.claude/hooks/track-usage.sh     SubagentStop -> agent_transcript_path; Stop -> transcript_path
 .claude/metrics/usage.jsonl      the ledger (append-only, one JSON object per agent run)
 .claude/metrics/pricing.json     $ per million tokens, per model, with an `as_of` date
 scripts/ai/usage-report.py       aggregate → Markdown + CSV

@@ -318,7 +318,12 @@ Every rule in `.claude/policies/guardrails.md` was verified this way before bein
 Stated plainly, so nobody discovers them at a bad moment.
 
 1. **Cost is an estimate.** No billing API; the price table is maintained by hand.
-2. **Agent attribution depends on the hook payload's `agent_type`.** It is present only when the
+2. **Attribution depends on reading the right transcript.** On `SubagentStop` the hook must read
+   `agent_transcript_path`, not `transcript_path` — the latter is the main session's. Getting this
+   wrong charges every subagent for the orchestrator's turns and is invisible until you notice
+   several agents reporting identical figures. Any ledger row written before 2027-01-01 is
+   unreliable for per-agent breakdown; totals were also inflated by re-counting.
+8. **Agent attribution depends on the hook payload's `agent_type`.** It is present only when the
    hook fires inside a subagent or the session was started with `--agent`; in the main session it
    is absent and the row is attributed to `main-session` rather than being dropped. The field name
    matters: an earlier version read `agent_name`, which does not exist, and silently attributed
