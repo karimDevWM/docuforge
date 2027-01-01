@@ -322,6 +322,17 @@ docker compose up -d               # postgres + backend + frontend
 ./scripts/ai/usage-report.py       # AI token/cost report
 ```
 
+**On Docker 29 or newer**, Testcontainers fails with *"client version 1.32 is too old. Minimum
+supported API version is 1.40"*. docker-java falls back to API 1.32 and its environment mapping
+does not read `DOCKER_API_VERSION`. Pin the version in its own config file:
+
+```bash
+printf 'api.version=1.44\n' >> ~/.docker-java.properties
+```
+
+This is a machine-level setting, not a project one, so it is not committed. GitHub's
+`ubuntu-latest` runners ship an older Docker and are unaffected.
+
 ---
 
 ## 10. Repository layout

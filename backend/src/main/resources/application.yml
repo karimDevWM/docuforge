@@ -1,6 +1,21 @@
 spring:
   application:
     name: docuforge-backend
+  datasource:
+    url: ${DOCUFORGE_DB_URL:jdbc:postgresql://localhost:5432/docuforge}
+    username: ${DOCUFORGE_DB_USER:docuforge}
+    password: ${DOCUFORGE_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      # Flyway owns the schema. `validate` turns entity/migration drift into a startup failure
+      # rather than a silent auto-patch that production would never apply.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
   mvc:
     # Route framework-level errors (404 and friends) through ProblemDetail as well, so a client
     # never meets two different error shapes depending on how far the request got.
@@ -22,6 +37,10 @@ server:
 docuforge:
   api:
     version: 0.1.0
+  retention:
+    # How long an uploaded document and its result survive. The purge (#33) enforces it; the
+    # retention_events table records that it happened.
+    ttl: ${DOCUFORGE_RETENTION_TTL:PT1H}
 
 management:
   endpoints:

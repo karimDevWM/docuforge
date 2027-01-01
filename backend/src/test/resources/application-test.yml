@@ -1,0 +1,24 @@
+# Test-only OVERRIDES, layered on src/main/resources/application.yml.
+#
+# Named application-test.yml, not application.yml, on purpose: a file of the latter name on the
+# test classpath SHADOWS the main one entirely rather than merging with it. That silently dropped
+# the actuator probe configuration and turned /actuator/health/readiness into a 404 — a failure
+# that looks like broken code and is actually a resource-loading rule.
+spring:
+  jpa:
+    hibernate:
+      # The schema comes from Flyway. Validate means a drift between entity and migration fails
+      # the build instead of being silently auto-patched into a shape production will not have.
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+docuforge:
+  retention:
+    ttl: PT1H
+
+logging:
+  level:
+    org.testcontainers: WARN
+    com.github.dockerjava: WARN
