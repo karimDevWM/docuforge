@@ -6,7 +6,12 @@
 set -uo pipefail
 input=$(cat)
 path=$(printf '%s' "$input" | jq -r '.tool_input.file_path // ""')
-agent=$(printf '%s' "$input" | jq -r '.agent_name // .subagent_type // env.CLAUDE_AGENT_NAME // ""')
+# The hook payload names this `agent_type` (Claude Code common input fields). It is present
+# when the hook fires inside a subagent or the session was started with --agent, and ABSENT in
+# the main session. An earlier version read `.agent_name`, which does not exist — so this guard
+# saw "" for every agent and allowed all of them. It failed open, silently, which is the worst
+# way for a guardrail to be wrong.
+agent=$(printf '%s' "$input" | jq -r '.agent_type // ""')
 
 case "$path" in
   *.github/workflows/*) ;;

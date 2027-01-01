@@ -290,7 +290,7 @@ The hooks are plain scripts with JSON on stdin, so they are testable without run
 printf '{"tool_input":{"command":"git push --force origin develop"}}' \
   | .claude/hooks/guard-git.sh; echo "exit=$?"   # expect 2
 
-printf '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_name":"lead-developer"}' \
+printf '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_type":"lead-developer"}' \
   | .claude/hooks/guard-pipeline-owner.sh; echo "exit=$?"   # expect 2
 ```
 
@@ -318,13 +318,23 @@ Every rule in `.claude/policies/guardrails.md` was verified this way before bein
 Stated plainly, so nobody discovers them at a bad moment.
 
 1. **Cost is an estimate.** No billing API; the price table is maintained by hand.
-2. **Agent attribution depends on the hook payload.** If `agent_name` is absent, the row is
-   attributed to `main-session` rather than being dropped.
+2. **Agent attribution depends on the hook payload's `agent_type`.** It is present only when the
+   hook fires inside a subagent or the session was started with `--agent`; in the main session it
+   is absent and the row is attributed to `main-session` rather than being dropped. The field name
+   matters: an earlier version read `agent_name`, which does not exist, and silently attributed
+   everything to the main session while the pipeline-owner guard admitted every agent.
 3. **Ticket attribution comes from the branch name.** Work on `develop` or a detached HEAD has a
    `null` ticket and appears only in the totals.
 4. **`guard-pipeline-owner` binds agents, not humans.** The human can always edit workflows; the
    GitHub-side control for that is branch protection and `CODEOWNERS`.
 5. **The budget guard blocks new spawns, not running work.** A single very long agent run can
    overshoot the ceiling before the next check.
-6. **Loop breakers are counted by the orchestrator, not by a hook** — they are judgment-bound,
-   so a determined agent could miscount. `/status` surfaces the real round count from GitHub.
+6. **Loop breakers are counted, not enforced.** No hook can block a fourth review round, because
+   nothing in a tool call identifies it as one. `/status` computes the real counts from GitHub
+   (`CHANGES_REQUESTED` reviews per PR, REJECTED verdicts per issue) so the number is a fact
+   rather than an agent's recollection — but acting on it is still a judgment the orchestrator
+   and the human make. Treat this as a tripwire, not a wall.
+7. **The transcript lags.** Claude Code writes it asynchronously, so a `Stop` hook may not see the
+   turn that just ended. The per-session high-water mark means a missed turn is picked up by the
+   next hook firing — except for the final turn of a session, whose usage can be lost. Totals are
+   therefore a slight undercount, never an overcount.

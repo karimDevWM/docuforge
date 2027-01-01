@@ -48,12 +48,19 @@ t "angle placeholder"          '{"tool_name":"Write","tool_input":{"file_path":"
 t "docs may show a sample"     '{"tool_name":"Write","tool_input":{"file_path":"docs/x.md","content":"export T=ghp_0123456789012345678901234567890123456"}}' guard-secrets.sh 0
 t "ordinary code"              '{"tool_name":"Write","tool_input":{"file_path":"A.java","content":"private final JobService jobService;"}}' guard-secrets.sh 0
 
+# The payload field is `agent_type` (Claude Code common input fields), NOT `agent_name`.
+# These tests previously used `agent_name` and passed against a guard that read the same
+# non-existent field — test and code shared one wrong assumption, so the suite was green
+# while the guard allowed every agent through. Hence the explicit unknown-agent case below.
 echo "guard-pipeline-owner.sh"
-t "lead-developer blocked"     '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_name":"lead-developer"}'            guard-pipeline-owner.sh 2
-t "security-auditor blocked"   '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/cd.yml"},"agent_name":"security-auditor"}'          guard-pipeline-owner.sh 2
-t "engineer allowed"           '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_name":"fullstack-devops-engineer"}' guard-pipeline-owner.sh 0
-t "human allowed"              '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"}}'                                          guard-pipeline-owner.sh 0
-t "source edits unaffected"    '{"tool_name":"Edit","tool_input":{"file_path":"backend/src/A.java"},"agent_name":"lead-developer"}'                   guard-pipeline-owner.sh 0
+t "lead-developer blocked"     '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_type":"lead-developer"}'            guard-pipeline-owner.sh 2
+t "security-auditor blocked"   '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/cd.yml"},"agent_type":"security-auditor"}'          guard-pipeline-owner.sh 2
+t "tester blocked"             '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/cd.yml"},"agent_type":"tester"}'                    guard-pipeline-owner.sh 2
+t "unknown agent blocked"      '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_type":"something-new"}'             guard-pipeline-owner.sh 2
+t "engineer allowed"           '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_type":"fullstack-devops-engineer"}' guard-pipeline-owner.sh 0
+t "main session allowed"       '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"}}'                                          guard-pipeline-owner.sh 0
+t "stale field is NOT trusted" '{"tool_name":"Edit","tool_input":{"file_path":".github/workflows/ci.yml"},"agent_name":"fullstack-devops-engineer"}' guard-pipeline-owner.sh 0
+t "source edits unaffected"    '{"tool_name":"Edit","tool_input":{"file_path":"backend/src/A.java"},"agent_type":"lead-developer"}'                   guard-pipeline-owner.sh 0
 
 echo "guard-stage.sh — the stage machine is a wall, not a suggestion"
 t "unknown stage blocked"      '{"tool_input":{"command":"gh api repos/o/r/issues/4/labels -X POST -f labels[]=stage:nonsense"}}' guard-stage.sh 2

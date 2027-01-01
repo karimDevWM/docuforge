@@ -12,7 +12,9 @@ transcript=$(printf '%s' "$input" | jq -r '.transcript_path // ""')
 session=$(printf '%s'    "$input" | jq -r '.session_id // "unknown"')
 event=$(printf '%s'      "$input" | jq -r '.hook_event_name // "Stop"')
 cwd=$(printf '%s'        "$input" | jq -r '.cwd // "."')
-agent=$(printf '%s'      "$input" | jq -r '.agent_name // .subagent_type // "main-session"')
+# `agent_type` is the documented field; `agent_name` never existed, so every row was
+# previously attributed to "main-session" and per-agent reporting could not work.
+agent=$(printf '%s'      "$input" | jq -r '.agent_type // "main-session"')
 
 [ -n "$transcript" ] && [ -r "$transcript" ] || exit 0
 
