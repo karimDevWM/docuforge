@@ -41,6 +41,10 @@ docuforge:
     # How long an uploaded document and its result survive. The purge (#33) enforces it; the
     # retention_events table records that it happened.
     ttl: ${DOCUFORGE_RETENTION_TTL:PT1H}
+  ocr:
+    # Reports whether OCR is offered, nothing more. #20 replaces this with a real probe of the
+    # Tesseract binary; until then this flag can over-report.
+    enabled: ${DOCUFORGE_OCR_ENABLED:false}
 
 management:
   endpoints:

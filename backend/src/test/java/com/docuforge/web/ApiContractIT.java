@@ -21,7 +21,7 @@ import com.docuforge.support.PostgresIntegrationTest;
  * way that is tedious to trace back here.
  */
 @AutoConfigureMockMvc
-class ApiContractTest extends PostgresIntegrationTest {
+class ApiContractIT extends PostgresIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;

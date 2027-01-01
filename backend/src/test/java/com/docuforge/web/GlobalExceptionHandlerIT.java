@@ -31,7 +31,7 @@ import com.docuforge.support.PostgresIntegrationTest;
  * Spring actually serialises the response.
  */
 @AutoConfigureMockMvc
-class GlobalExceptionHandlerTest extends PostgresIntegrationTest {
+class GlobalExceptionHandlerIT extends PostgresIntegrationTest {
 
     /** A string that would be a privacy incident if it ever reached a response body. */
     private static final String SECRET_CONTENT = "ACME-CONFIDENTIAL-MERGER-MEMO";
@@ -110,7 +110,7 @@ class GlobalExceptionHandlerTest extends PostgresIntegrationTest {
         assertThat(body)
                 .as("an error response must never expose internals")
                 .doesNotContain("IllegalStateException")
-                .doesNotContain("com.docuforge.web.GlobalExceptionHandlerTest")
+                .doesNotContain("com.docuforge.web.GlobalExceptionHandlerIT")
                 .doesNotContain("at java.")
                 .doesNotContain("trace");
     }
@@ -131,6 +131,20 @@ class GlobalExceptionHandlerTest extends PostgresIntegrationTest {
         assertThat(body)
                 .as("Spring's default 404 detail names the static-resource resolver")
                 .doesNotContain("static resource");
+    }
+
+    @Test
+    void createResponseEntity_givenUnsupportedMethod_expectsMethodNotAllowedProblem() throws Exception {
+        // given a route that only answers GET
+        // when it is called with POST
+        // then the problem type names the real failure, not an internal error
+        mockMvc.perform(post("/test-only/rejected"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.code").value("method-not-allowed"))
+                .andExpect(jsonPath("$.type").value("https://docuforge.dev/problems/method-not-allowed"))
+                .andExpect(jsonPath("$.title").value("Method not allowed"));
     }
 
     @Test
