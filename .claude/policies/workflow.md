@@ -20,6 +20,7 @@ A "quick fix" that bypasses review is exactly how this workflow stops being wort
 | pipeline implementer and security auditor | a gate's author will not fail it |
 | the actor who verifies and the actor who fixes | confirmation bias |
 | the actor who requests a release and the one who approves it | the human approves releases |
+| the author of a PR and the actor that merges it | the author is the last to notice their own gap |
 
 ## Loop breakers
 
@@ -39,8 +40,15 @@ is not a behaviour an agent reaches on its own.
   token ceiling.
 - **`ticket-manager` alone** cuts or splits scope and sets final priority and effort.
 - **`client-simulator`** produces proposals only, never issues. It has no authority to create work.
-- **No agent** approves or merges its own work, resolves a review thread it did not address, or
-  weakens a CI gate to make a build pass.
+- **`delivery-orchestrator` alone** may merge, and only into `develop`, and only with an APPROVE
+  from `lead-developer` and a VERIFIED verdict from `tester`. `guard-merge.sh` asks GitHub for
+  both rather than trusting the claim — an agent that has lost the thread reports success just as
+  confidently as one that has not.
+- **No agent** approves its own work, merges a PR it authored, resolves a review thread it did not
+  address, or weakens a CI gate to make a build pass.
+- **The stage machine is enforced**, not advised: `guard-stage.sh` refuses a label that skips a
+  stage. This exists because #5 went `triaged -> in-review` with no plan and no implementation
+  stage, and nothing noticed until a human asked.
 
 ## Evidence standard
 

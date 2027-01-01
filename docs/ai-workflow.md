@@ -1,6 +1,6 @@
 # The DocuForge AI workflow
 
-Ten agents, nine commands, seven hooks, three policies. This document explains what each is for,
+Ten agents, ten commands, nine hooks, three policies. This document explains what each is for,
 how work moves between them, and where the system is deliberately prevented from trusting itself.
 
 Everything lives under `.claude/`. The entry points are the slash commands; everything else is
@@ -299,7 +299,21 @@ Every rule in `.claude/policies/guardrails.md` was verified this way before bein
 
 ---
 
-## 9. Known limits
+## 9. Running it
+
+`/deliver <n>` invokes the agents through the Agent tool. Two things to know before the first run:
+
+1. **Agents load at Claude Code startup.** Adding or editing a file in `.claude/agents/` does not
+   register it in a running session — the docs are explicit: *"If Claude can't find the new
+   subagent, restart Claude Code and try again."* Skills and commands reload; agents do not. If
+   `/deliver` reports `Agent type 'ticket-writer' not found`, restart rather than debugging the
+   definition.
+2. **A malformed definition fails at delegation time**, which is the worst moment to find out —
+   mid-ticket, with the pipeline stalled. In particular an unresolvable tool name stops the
+   subagent launching. `./scripts/validate-agents.py` checks required fields, name constraints,
+   model aliases, tool resolvability and model-policy coverage; CI runs it on every push.
+
+## 10. Known limits
 
 Stated plainly, so nobody discovers them at a bad moment.
 
