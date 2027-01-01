@@ -20,7 +20,7 @@ if ! gh auth status 2>&1 | grep -q "project"; then
   exit 1
 fi
 
-echo "Creating project '$TITLE' for @$OWNER…"
+echo "Creating project '$TITLE' for @$OWNER..."
 NUM=$(gh project list --owner "$OWNER" --format json \
       | jq -r --arg t "$TITLE" '.projects[] | select(.title==$t) | .number' | head -1)
 if [ -z "$NUM" ]; then
@@ -47,7 +47,7 @@ field "Epic"        "E0,E1,E2,E3,E4,E5,E6,E7,E8,E9,E10"
 field "Agent owner" "ticket-writer,ticket-manager,lead-developer,security-auditor,conversion-engineer,fullstack-devops-engineer,tester,release-manager"
 
 echo
-echo "Adding issues to the board…"
+echo "Adding issues to the board..."
 added=0
 for n in $(gh issue list --repo "$REPO" --state all --limit 500 --json number --jq '.[].number'); do
   gh project item-add "$NUM" --owner "$OWNER" \

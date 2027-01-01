@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) — blocks destructive or policy-violating git/shell operations.
+# PreToolUse(Bash) -- blocks destructive or policy-violating git/shell operations.
 # Policy is in .claude/policies/guardrails.md. This script is the wall; that file is the reason.
 set -uo pipefail
 input=$(cat)
@@ -20,7 +20,7 @@ esac
 
 # Any push whose refspec targets main
 if printf '%s' "$n" | grep -Eq 'git +push[^|;&]*\bmain\b'; then
-  deny "push to 'main'. Agents may never push to main; promotion goes through a release PR (CLAUDE.md §6)."
+  deny "push to 'main'. Agents may never push to main; promotion goes through a release PR (CLAUDE.md section 6)."
 fi
 
 case "$n" in

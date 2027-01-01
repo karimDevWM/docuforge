@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PostToolUse(Write|Edit) — auto-format what was just written, so formatting never
+# PostToolUse(Write|Edit) -- auto-format what was just written, so formatting never
 # reaches review as a finding. Non-blocking: a formatter failure must not stop work.
 set -uo pipefail
 input=$(cat)
