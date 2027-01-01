@@ -21,14 +21,29 @@ APPROVALS="${APPROVALS:-0}"
 # a job on this repository since 2026-12-29, and the check names must match job names exactly.
 # Default is none; opt in with CHECKS="..." once runs are completing again.
 #
-# The current job names in .github/workflows/scaffold-checks.yml are:
-#   guardrail hooks | shell syntax | json, python and the generated backlog | agent and skill definitions
+# Separate names with a semicolon, NOT a comma: a GitHub job name may itself contain a comma,
+# and a required check that does not exist blocks every merge for ever. This script verifies each
+# name against checks GitHub has actually reported before applying it.
+#
+# Current job names in .github/workflows/scaffold-checks.yml:
+#   guardrail hooks ; shell syntax ; data and backlog ; agent and skill definitions
+# Third-party checks you may also want: SonarCloud Code Analysis
 CHECKS="${CHECKS:-}"
 
-gh auth status >/dev/null 2>&1 || { echo "run: gh auth login"; exit 1; }
+# Probe what we actually need -- admin on this repository -- rather than `gh auth status`,
+# which reports a failure in environments where gh authenticates fine from GH_TOKEN.
+perms=$(gh api "repos/$REPO" --jq '.permissions.admin' 2>/dev/null || true)
+if [ -z "$perms" ]; then
+  echo "Cannot read $REPO. Run: gh auth login" >&2
+  exit 1
+fi
+if [ "$perms" != "true" ]; then
+  echo "You need admin on $REPO to set branch protection (have: admin=$perms)." >&2
+  exit 1
+fi
 
 if ! gh api "repos/$REPO/branches/develop" >/dev/null 2>&1; then
-  echo "Creating develop from main…"
+  echo "Creating develop from main..."
   SHA=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
   gh api "repos/$REPO/git/refs" -f ref=refs/heads/develop -f sha="$SHA" >/dev/null
   echo "  created"
@@ -36,11 +51,11 @@ fi
 
 protect() {
   local branch=$1
-  echo "Protecting $branch…"
+  echo "Protecting $branch..."
   jq -n --argjson approvals "$APPROVALS" --arg checks "$CHECKS" '{
     required_status_checks:
       (if ($checks | length) > 0
-       then { strict: true, contexts: ($checks | split(",") | map(select(length > 0))) }
+       then { strict: true, contexts: ($checks | split(";") | map(gsub("^ +| +$"; "")) | map(select(length > 0))) }
        else null end),
     enforce_admins: false,
     required_pull_request_reviews: {
@@ -54,19 +69,43 @@ protect() {
     allow_deletions: false,
     required_linear_history: false
   }' | gh api "repos/$REPO/branches/$branch/protection" -X PUT --input - >/dev/null
-  echo "  PR required · no force-push · no deletion · conversations must resolve · approvals: $APPROVALS"
-  [ -z "$CHECKS" ] && echo "  (no required status checks — set CHECKS=... once runners are working)"
+  echo "  PR required | no force-push | no deletion | conversations must resolve | approvals: $APPROVALS"
+  [ -z "$CHECKS" ] && echo "  (no required status checks -- set CHECKS=... once runners are working)"
 }
+
+if [ -n "$CHECKS" ]; then
+  echo "Verifying every required check has actually reported on develop..."
+  reported=$(gh api "repos/$REPO/commits/develop/check-runs" --jq '.check_runs[].name' 2>/dev/null || true)
+  missing=0
+  while IFS= read -r want; do
+    want=$(printf '%s' "$want" | sed 's/^ *//; s/ *$//')
+    [ -n "$want" ] || continue
+    if printf '%s\n' "$reported" | grep -Fxq "$want"; then
+      echo "  ok      $want"
+    else
+      echo "  MISSING $want"
+      missing=1
+    fi
+  done <<< "$(printf '%s' "$CHECKS" | tr ';' '\n')"
+  if [ "$missing" -eq 1 ]; then
+    echo
+    echo "Refusing to continue: a required check that never reports blocks every merge." >&2
+    echo "Checks GitHub has seen on develop:" >&2
+    printf '  %s\n' "$reported" >&2
+    exit 1
+  fi
+  echo
+fi
 
 protect develop
 protect main
 
 echo
-echo "Making develop the default branch, so PRs target it rather than main…"
+echo "Making develop the default branch, so PRs target it rather than main..."
 gh api "repos/$REPO" -X PATCH -f default_branch=develop >/dev/null && echo "  done"
 
 echo
-echo "Setting default workflow permissions to read-only…"
+echo "Setting default workflow permissions to read-only..."
 gh api "repos/$REPO/actions/permissions/workflow" -X PUT \
   -f default_workflow_permissions=read \
   -F can_approve_pull_request_reviews=false >/dev/null && echo "  done"

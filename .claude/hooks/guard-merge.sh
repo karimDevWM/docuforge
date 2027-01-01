@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) — an agent may merge into develop, but only against evidence.
+# PreToolUse(Bash) -- an agent may merge into develop, but only against evidence.
 #
 # The policy now lets the orchestrator merge (see .claude/policies/workflow.md). That is only safe
 # if the preconditions are checked by something other than the agent claiming they are met: an
@@ -70,7 +70,7 @@ verified=$(gh api "repos/{owner}/{repo}/issues/$issue/comments" --paginate \
 rejected=$(gh api "repos/{owner}/{repo}/issues/$issue/comments" --paginate \
             --jq '[.[] | select(.body | test("Verdict:\\*{0,2} *REJECTED"))] | length' 2>/dev/null || echo 0)
 if [ "${rejected:-0}" -ge 2 ]; then
-  deny "issue #$issue has $rejected REJECTED test reports — the loop breaker has tripped. Escalate to the human."
+  deny "issue #$issue has $rejected REJECTED test reports -- the loop breaker has tripped. Escalate to the human."
 fi
 
 echo "guard-merge: PR #$pr -> develop | approved | 0 unresolved | 0 failing | issue #$issue VERIFIED"
