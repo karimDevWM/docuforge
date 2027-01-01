@@ -1,5 +1,6 @@
 package com.docuforge.web;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,6 +21,9 @@ class CapabilitiesIT extends PostgresIntegrationTest {
 
     @Test
     void capabilities_givenDefaultConfiguration_expectsDocumentedValues() throws Exception {
+        // given the configuration that ships
+        // when the capabilities are requested
+        // then the documented defaults are published
         mockMvc.perform(get("/api/v1/capabilities"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.maxUploadBytes").value(52_428_800))
@@ -39,6 +43,11 @@ class CapabilitiesIT extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.components.schemas.CapabilitiesResponse.properties.maxUploadBytes.format")
                         .value("int64"))
                 .andExpect(jsonPath("$.components.schemas.ConversionPair.properties.source.enum")
-                        .isArray());
+                        .isArray())
+                // an optional property would force the client to hardcode a fallback limit
+                .andExpect(jsonPath("$.components.schemas.CapabilitiesResponse.required")
+                        .value(containsInAnyOrder("formatPairs", "maxUploadBytes", "retentionTtl", "ocrAvailable")))
+                .andExpect(jsonPath("$.components.schemas.ConversionPair.required")
+                        .value(containsInAnyOrder("source", "target")));
     }
 }

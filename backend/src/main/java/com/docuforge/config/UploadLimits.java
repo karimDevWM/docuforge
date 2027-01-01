@@ -20,7 +20,15 @@ public class UploadLimits {
         this.multipart = multipart;
     }
 
-    /** The largest single file accepted: an upload must fit both the file and the request limit. */
+    /**
+     * The configured multipart ceiling: the smaller of the file limit and the request limit.
+     *
+     * <p>It is not byte-exact. Multipart framing and any other form field also count against
+     * {@code max-request-size}, so unless that limit leaves room for them above
+     * {@code max-file-size}, a file of exactly this size is rejected. When either limit is
+     * {@code -1}, Spring's "unlimited", this returns {@code -1}: the upload limit required by
+     * CLAUDE.md §4 is then switched off, at least in part.
+     */
     public long maxUploadBytes() {
         return Math.min(
                 multipart.getMaxFileSize().toBytes(),

@@ -20,6 +20,9 @@ class SupportedConversionsTest {
 
     @Test
     void all_givenMutationAttempt_expectsRefused() {
+        // given the published catalogue
+        // when a caller tries to change it
+        // then the change is refused
         assertThatThrownBy(() -> SupportedConversions.all().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
 }
