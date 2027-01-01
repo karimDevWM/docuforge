@@ -8,7 +8,7 @@
 #
 # User-owned projects have the same routes, but GitHub states they do "not work with GitHub App
 # user access tokens, GitHub App installation access tokens, or fine-grained personal access
-# tokens" — only a classic PAT. Moving the project under an organization is what lets this run
+# tokens" -- only a classic PAT. Moving the project under an organization is what lets this run
 # on a short-lived App installation token instead of a long-lived classic PAT.
 #
 # Env:
@@ -68,7 +68,7 @@ done
 OWNER="${REPO%%/*}" NAME="${REPO##*/}"
 BASE="orgs/$ORG/projectsV2/$PROJECT_NUMBER"
 
-# 1. Add the item. Already present is not an error — capture the id either way.
+# 1. Add the item. Already present is not an error -- capture the id either way.
 item_id=$(gh api "$BASE/items" -X POST \
             -f "type=$ITEM_TYPE" -f "owner=$OWNER" -f "repo=$NAME" -F "number=$NUMBER" \
             --jq '.id' 2>/dev/null) || true
@@ -84,7 +84,7 @@ fi
 echo "item id: $item_id"
 
 # 2. Set the Stage field, if one was asked for.
-[ -n "${TARGET_STAGE:-}" ] || { echo "no TARGET_STAGE — item added, field left alone"; exit 0; }
+[ -n "${TARGET_STAGE:-}" ] || { echo "no TARGET_STAGE -- item added, field left alone"; exit 0; }
 
 want=$(stage_to_option "$TARGET_STAGE")
 IFS=$'\t' read -r field_id option_id < <(gh api "$BASE/fields" --paginate | resolve "$want" "$FIELD_NAME")

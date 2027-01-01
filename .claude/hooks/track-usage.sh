@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SubagentStop | Stop — append one ledger row per agent run to .claude/metrics/usage.jsonl
+# SubagentStop | Stop -- append one ledger row per agent run to .claude/metrics/usage.jsonl
 #
 # WHAT IS REAL: every assistant turn in the transcript carries `model` and a `usage` object
 # (input, output, cache_creation, cache_read). Those are measured facts.

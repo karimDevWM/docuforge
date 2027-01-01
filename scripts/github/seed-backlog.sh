@@ -23,7 +23,7 @@ def gh(*args, **kw):
         raise SystemExit(f"gh failed: {' '.join(args[:3])}\n{r.stderr.strip()}")
     return r.stdout
 
-print("Reading existing issues…")
+print("Reading existing issues...")
 existing, page = {}, 1
 while True:
     batch = json.loads(gh("api", f"repos/{repo}/issues?state=all&per_page=100&page={page}") or "[]")
@@ -50,7 +50,7 @@ for t in data["tickets"]:
 
     body = f"""## Context
 
-**Epic {t['epic']} — {epic['title']}**: {epic['goal']}
+**Epic {t['epic']} -- {epic['title']}**: {epic['goal']}
 
 ## Problem / Need
 
@@ -66,16 +66,16 @@ ticket leaves `stage:ready`.
 
 ## Out of scope
 
-Anything not listed above. If this ticket needs an "and", split it (CLAUDE.md §7).
+Anything not listed above. If this ticket needs an "and", split it (CLAUDE.md section 7).
 
 ## Security impact
 
-{'See the threat table in `.claude/skills/owasp-document-review/SKILL.md`. This ticket implements or touches a named control — `security-auditor` review is **required** before merge.' if t['type'] == 'security' or t['area'] == 'security' else 'To be assessed during `/refine`. State it explicitly, even if none.'}
+{'See the threat table in `.claude/skills/owasp-document-review/SKILL.md`. This ticket implements or touches a named control -- `security-auditor` review is **required** before merge.' if t['type'] == 'security' or t['area'] == 'security' else 'To be assessed during `/refine`. State it explicitly, even if none.'}
 
 ## Notes
 
-- Definition of Ready and Definition of Done: `CLAUDE.md` §7
-- Workflow: `/refine {{n}}` → `/plan {{n}}` → `/implement {{n}}` → `/review {{n}}` → `/test {{n}}`
+- Definition of Ready and Definition of Done: `CLAUDE.md` section 7
+- Workflow: `/refine {{n}}` -> `/plan {{n}}` -> `/implement {{n}}` -> `/review {{n}}` -> `/test {{n}}`
 """
     if t.get("status") == "done":
         body += "\n> **Already delivered** in the initial scaffold commit. Kept for backlog completeness and traceability; close after verification.\n"
@@ -92,7 +92,7 @@ Anything not listed above. If this ticket needs an "and", split it (CLAUDE.md §
     args = ["api", f"repos/{repo}/issues", "-f", f"title={title}", "-f", f"body={body}"]
     for l in labels:
         args += ["-f", f"labels[]={l}"]
-    ms = milestones.get(f"{t['epic']} — {epic['title']}")
+    ms = milestones.get(f"{t['epic']} -- {epic['title']}")
     if ms:
         args += ["-F", f"milestone={ms}"]
     num = json.loads(gh(*args))["number"]
@@ -102,5 +102,5 @@ Anything not listed above. If this ticket needs an "and", split it (CLAUDE.md §
 
 print(f"\n{'Would create' if dry else 'Created'} {created}, skipped {skipped}.")
 if not dry:
-    print("Next: ./scripts/github/bootstrap-board.sh  (run locally — needs GraphQL)")
+    print("Next: ./scripts/github/bootstrap-board.sh  (run locally -- needs GraphQL)")
 PY

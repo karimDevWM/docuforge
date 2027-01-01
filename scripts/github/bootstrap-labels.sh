@@ -16,7 +16,7 @@ label() { # name colour description
   fi
 }
 
-echo "Labels — type"
+echo "Labels -- type"
 label "type:feature"  "0E8A16" "New user-visible capability"
 label "type:bug"      "D73A4A" "Behaviour contradicts documented or expected behaviour"
 label "type:chore"    "FEF2C0" "Maintenance with no user-visible change"
@@ -24,7 +24,7 @@ label "type:docs"     "0075CA" "Documentation only"
 label "type:security" "B60205" "Security hardening or a vulnerability"
 label "type:spike"    "C5DEF5" "Time-boxed investigation; output is knowledge"
 
-echo "Labels — area"
+echo "Labels -- area"
 label "area:conversion-docx2pdf" "1D76DB" "DOCX to PDF engine"
 label "area:conversion-pdf2docx" "1D76DB" "PDF to editable DOCX engine"
 label "area:web-ui"              "5319E7" "Angular frontend"
@@ -36,25 +36,25 @@ label "area:ci-cd"               "BFD4F2" "Pipelines, images, releases"
 label "area:observability"       "BFD4F2" "Logs, metrics, health"
 label "area:ai-workflow"         "7057FF" "Agents, hooks, guardrails, tracker"
 
-echo "Labels — priority"
+echo "Labels -- priority"
 label "priority:p0-critical" "B60205" "Data loss, reachable security hole, or app unusable"
 label "priority:p1-high"     "D93F0B" "Blocks the roadmap or a core promise"
 label "priority:p2-medium"   "FBCA04" "Important, not blocking"
 label "priority:p3-low"      "C2E0C6" "Nice to have"
 
-echo "Labels — effort"
+echo "Labels -- effort"
 label "effort:xs" "EEEEEE" "Up to 2 hours"
 label "effort:s"  "DDDDDD" "Up to half a day"
 label "effort:m"  "CCCCCC" "Up to 2 days"
 label "effort:l"  "BBBBBB" "Up to a week"
-label "effort:xl" "AAAAAA" "Too large — must be split before it is ready"
+label "effort:xl" "AAAAAA" "Too large -- must be split before it is ready"
 
-echo "Labels — stage"
+echo "Labels -- stage"
 for s in proposed triaged ready in-dev in-review merged in-test verified released; do
   label "stage:$s" "E4E669" "Delivery stage: $s"
 done
 
-echo "Labels — epic"
+echo "Labels -- epic"
 python3 - "$REPO" "$HERE" <<'PY'
 import json, subprocess, sys, pathlib
 repo, here = sys.argv[1], pathlib.Path(sys.argv[2])
@@ -83,7 +83,7 @@ existing = json.loads(subprocess.run(
     capture_output=True, text=True).stdout or "[]")
 by_title = {m["title"]: m["number"] for m in existing}
 for e in data["epics"]:
-    title = f"{e['id']} — {e['title']}"
+    title = f"{e['id']} -- {e['title']}"
     if title in by_title:
         print(f"  exists   {title}")
         continue

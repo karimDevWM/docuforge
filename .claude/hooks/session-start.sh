@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart — put the delivery state in front of the agent before it acts.
+# SessionStart -- put the delivery state in front of the agent before it acts.
 set -uo pipefail
 echo "=== DocuForge session context ==="
 echo "Branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'n/a')"

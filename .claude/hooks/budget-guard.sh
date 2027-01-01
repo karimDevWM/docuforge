@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse(Agent|Task) — warn at 75% of the per-ticket token ceiling, block new
+# PreToolUse(Agent|Task) -- warn at 75% of the per-ticket token ceiling, block new
 # subagent spawns past 100%. Work already in flight is never killed.
 # Ceiling and rationale: .claude/policies/budget.md
 set -uo pipefail

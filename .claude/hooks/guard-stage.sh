@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) — a ticket may not jump a stage.
+# PreToolUse(Bash) -- a ticket may not jump a stage.
 #
 # The stage machine was advisory until now, and it showed: #5 went triaged -> in-review without
 # ever being planned or implemented under the workflow, and nothing noticed. A label is just a
@@ -42,7 +42,7 @@ from=$(index_of "$current")
 [ "$from" -ge 0 ] || exit 0
 
 if [ "$to" -eq "$((from + 1))" ] || [ "$to" -lt "$from" ]; then
-  # forward by one, or back for rework — both legitimate
+  # forward by one, or back for rework -- both legitimate
   echo "guard-stage: #$issue $current -> $next"
   exit 0
 fi
