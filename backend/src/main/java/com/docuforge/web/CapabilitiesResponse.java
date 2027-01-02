@@ -25,8 +25,11 @@ public record CapabilitiesResponse(
 
     /** Kept separate from the domain type so that moving the latter (#7) cannot change the API. */
     public record ConversionPair(
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) DocumentFormat source,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) DocumentFormat target) {}
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            DocumentFormat source,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            DocumentFormat target) {}
 
     public static CapabilitiesResponse of(
             List<FormatPair> pairs, long maxUploadBytes, Duration retentionTtl, boolean ocrAvailable) {

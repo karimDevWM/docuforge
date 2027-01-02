@@ -22,6 +22,9 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <springdoc.version>2.8.6</springdoc.version>
     <spotless.version>2.44.3</spotless.version>
+    <!-- Pinned: the version Spotless 2.44.3 defaults to crashes on JDK 25, which the VS Code Java
+         extension runs on. Changing it can reformat code, so run spotless:apply with it. -->
+    <palantir.format.version>2.80.0</palantir.format.version>
     <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
     <checkstyle.version>10.21.2</checkstyle.version>
     <jacoco.version>0.8.12</jacoco.version>
@@ -103,7 +106,7 @@
         <version>${spotless.version}</version>
         <configuration>
           <java>
-            <palantirJavaFormat/>
+            <palantirJavaFormat><version>${palantir.format.version}</version></palantirJavaFormat>
             <removeUnusedImports/>
             <importOrder><order>java,javax,jakarta,org,com,</order></importOrder>
             <trimTrailingWhitespace/>

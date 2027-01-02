@@ -27,8 +27,7 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("DocuForge API")
                         .version(version)
-                        .description(
-                                """
+                        .description("""
                                 Converts Word documents to PDF, and PDF documents to editable Word.
 
                                 Conversion is asynchronous: submitting a document creates a job and returns
