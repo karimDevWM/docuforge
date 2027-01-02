@@ -32,13 +32,13 @@ chmod 600 "$HOME/.ssh/known_hosts"
 step "backend dependencies"
 # Warm the Maven cache (a volume, so this is slow once). Not fatal: a network hiccup here must
 # not leave you without a container.
-if [ -x backend/mvnw ]; then
+if [[ -x backend/mvnw ]]; then
   (cd backend && ./mvnw -B -q dependency:go-offline) \
     || echo "warning: dependency prefetch failed; ./mvnw will retry on first build"
 fi
 
 step "frontend dependencies"
-if [ -f frontend/package.json ]; then
+if [[ -f frontend/package.json ]]; then
   (cd frontend && npm ci && npx --yes playwright install --with-deps chromium) \
     || echo "warning: frontend setup failed; run 'npm ci' in frontend/ by hand"
 else
@@ -55,7 +55,7 @@ tesseract --version 2>&1 | head -1
 claude --version 2>/dev/null || echo "claude: missing"
 
 step "what is left for you"
-if [ -s "$HOME/.claude/.credentials.json" ]; then
+if [[ -s "$HOME/.claude/.credentials.json" ]]; then
   echo "claude: logged in (persisted in the docuforge-claude-config volume)"
 else
   echo "claude: run 'claude' once and log in; the login survives rebuilds"
